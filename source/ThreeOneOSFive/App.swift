@@ -120,12 +120,26 @@ struct ThreeOneOSFiveApp: App {
     }
 }
 
+enum ExploitAccessStatus: Equatable {
+    case notRequested
+    case requesting
+    case ready
+    case failed
+
+    var displayKey: String {
+        switch self {
+        case .notRequested: return "dashboard.access_not_requested"
+        case .requesting: return "dashboard.requesting_access"
+        case .ready: return "dashboard.ready_to_edit"
+        case .failed: return "dashboard.request_failed"
+        }
+    }
+}
+
 class AppState: ObservableObject {
     @Published var exploitStatus: ExploitStatus = .notStarted
     @Published var unsupportedMessage: String?
     @Published var kernelExploitRunning = false
-
-    private var autoRunAttempted = false
 
     var kernelExploitApplicable: Bool {
         KernelExploit.isApplicable(
@@ -137,6 +151,14 @@ class AppState: ObservableObject {
     }
 
     var isSupported: Bool { unsupportedMessage == nil }
+
+    /// Access state shown on the dashboard's "Exploit access" row.
+    var exploitAccess: ExploitAccessStatus {
+        if kernelExploitRunning { return .requesting }
+        if exploitStatus.isSuccess { return .ready }
+        if exploitStatus.isFailed { return .failed }
+        return .notRequested
+    }
 
     func detectSupport() {
         let v = AppInfo.versionTuple
@@ -167,17 +189,6 @@ class AppState: ObservableObject {
         guard applicable else { return }
 
         refreshKernelExploitStatus()
-        maybeAutoRunKernelExploit()
-    }
-
-    private func maybeAutoRunKernelExploit() {
-        guard !kernelExploitRunning,
-              !exploitStatus.isSuccess,
-              !exploitStatus.isFailed,
-              !autoRunAttempted else { return }
-        autoRunAttempted = true
-        log("app: starting kernel exploit automatically")
-        runKernelExploitIfNeeded()
     }
 
     private func refreshKernelExploitStatus() {
