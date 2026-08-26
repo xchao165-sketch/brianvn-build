@@ -234,11 +234,11 @@ struct PatchProjectsView: View {
     /// cannot be decoded outside Apple's CoreUI toolchain (UNKNOWN), so the
     /// imagesets ship with documented placeholder renditions at the confirmed
     /// dimensions; drop in the real PNGs to complete fidelity.
-    @ViewBuilder
     private func readyMessage(for game: SupportedGame) -> String {
         game == .ffth ? ffthController.readyMessage : ffmController.readyMessage
     }
 
+    @ViewBuilder
     private func gameArtwork(for game: SupportedGame) -> some View {
         Group {
             switch game {
