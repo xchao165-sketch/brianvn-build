@@ -1,0 +1,23 @@
+{
+  "revision": 1,
+  "features": [
+    { "id": "Aim.Body.Free.Fire.3105", "file": "aim_body_ff.bin", "title": "Aim vào phần thân", "detail": "Free Fire TH", "icon": "sparkles", "enabled": true },
+    { "id": "Aim.Body.Free.Fire.Max.3105", "file": "aim_body_ffm.bin", "title": "Aim vào phần thân", "detail": "Free Fire Max", "icon": "sparkles", "enabled": true },
+    { "id": "Aim.Chest.Free.Fire.3105", "file": "aim_chest_ff.bin", "title": "Aim ưu tiên vùng ngực", "detail": "Free Fire TH", "icon": "sparkles", "enabled": true },
+    { "id": "Aim.Chest.Free.Fire.Max.3105", "file": "aim_chest_ffm.bin", "title": "Aim ưu tiên vùng ngực", "detail": "Free Fire Max", "icon": "sparkles", "enabled": true },
+    { "id": "Aim.Neck.Free.Fire.3105", "file": "aim_neck_ff.bin", "title": "Aim ưu tiên vùng cổ", "detail": "Free Fire TH", "icon": "sparkles", "enabled": true },
+    { "id": "Aim.Drag.Free.Fire.3105", "file": "aim_drag_ff.bin", "title": "Aim Drag", "detail": "Free Fire TH", "icon": "sparkles", "enabled": true },
+    { "id": "Aim.Drag.Free.Fire.Max.3105", "file": "aim_drag_ffm.bin", "title": "Aim Drag", "detail": "Free Fire Max", "icon": "sparkles", "enabled": true },
+    { "id": "Aim.Magic.Free.Fire.3105", "file": "aim_magic_ff.bin", "title": "Proxy Magic", "detail": "Free Fire TH", "icon": "sparkles", "enabled": true },
+    { "id": "Aim.Magic.FFMax.3105", "file": "aim_magic_ffm.bin", "title": "Proxy Magic", "detail": "Free Fire Max", "icon": "sparkles", "enabled": true },
+    { "id": "Mod.Alock.Free.Fire.3105", "file": "mod_alock_ff.bin", "title": "Mod nhân vật Alock cho Free Fire TH", "detail": "MOD", "icon": "wand.and.stars", "enabled": true },
+    { "id": "Mod.Alock.Free.Fire.Max.3105", "file": "mod_alock_ffm.bin", "title": "Mod nhân vật Alock cho Free Fire Max", "detail": "MOD", "icon": "wand.and.stars", "enabled": true },
+    { "id": "Mod.Ig.Free.Fire.3105", "file": "mod_ig_ff.bin", "title": "Mod Ignis cho Free Fire TH", "detail": "MOD", "icon": "wand.and.stars", "enabled": true },
+    { "id": "Mod.Ig.Free.Fire.Max.3105", "file": "mod_ig_ffm.bin", "title": "Mod Ignis cho Free Fire Max", "detail": "MOD", "icon": "wand.and.stars", "enabled": true },
+    { "id": "Mod.Dimitri.Free.Free.Max.3105", "file": "mod_dimitri_ffm.bin", "title": "Mod Dimitri cho Free Fire Max", "detail": "MOD", "icon": "wand.and.stars", "enabled": true },
+    { "id": "D.nh.V.D.Free.Fire.3105", "file": "danhdau_ff.bin", "title": "Đánh dấu vị trí", "detail": "Free Fire TH", "icon": "location", "enabled": true },
+    { "id": "D.nh.V.D.Free.Fire.Max.3105", "file": "danhdau_ffm.bin", "title": "Đánh dấu vị trí", "detail": "Free Fire Max", "icon": "location", "enabled": true },
+    { "id": "D.nh.V.Nhan.V.t.Free.Fire.3105", "file": "nhanvat_ff.bin", "title": "Hiển thị vị trí nhân vật trong trận", "detail": "Free Fire TH", "icon": "person.crop.square", "enabled": true },
+    { "id": "Aim.C.Free.Fire.Max.3105", "file": "aim_c_ffm.bin", "title": "Aim C", "detail": "Free Fire Max", "icon": "sparkles", "enabled": true }
+  ]
+}

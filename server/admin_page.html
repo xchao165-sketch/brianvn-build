@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>BRIAN VN — Quản trị key</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+ body{font-family:-apple-system,'Segoe UI',Roboto,sans-serif;margin:24px auto;max-width:900px;color:#1c1c1e;padding:0 16px}
+ h1{font-size:20px}
+ fieldset{border:1px solid #ddd;border-radius:10px;margin-bottom:16px;padding:12px}
+ input,button{font-size:14px;padding:8px;border-radius:8px;border:1px solid #ccc}
+ button{background:#0a84ff;color:#fff;border:0;cursor:pointer;margin-right:6px}
+ button.sec{background:#8e8e93} button.red{background:#ff3b30}
+ table{border-collapse:collapse;width:100%}
+ td,th{border-bottom:1px solid #eee;padding:6px 8px;text-align:left;font-size:13px}
+ .ok{color:#34c759}.bad{color:#ff3b30}
+ #out{white-space:pre-wrap;font-family:monospace;font-size:12px;background:#f6f6f6;padding:10px;border-radius:8px;max-height:300px;overflow:auto}
+ label{margin-right:8px}
+</style>
+</head>
+<body>
+<h1>BRIAN VN — Quản trị key</h1>
+
+<fieldset>
+ <legend>Admin token</legend>
+ <input id="tok" size="44" placeholder="dán admin token">
+ <button onclick="saveTok()">Lưu</button>
+ <span id="tokState"></span>
+</fieldset>
+
+<fieldset>
+ <legend>Sinh key mới</legend>
+ <label>Số lượng <input id="count" type="number" value="10" size="3" min="1" max="500"></label>
+ <label>Thiết bị/key <input id="maxdev" type="number" value="1" size="2" min="1" max="100"></label>
+ <label>Hạn ngày (0=vô hạn) <input id="days" type="number" value="0" size="3" min="0"></label>
+ <label>Ghi chú <input id="note" size="16"></label>
+ <button onclick="gen()">Sinh key</button>
+</fieldset>
+
+<fieldset>
+ <legend>Khóa / mở khóa</legend>
+ <label>Key <input id="lockKey" size="26" placeholder="BRIAN-XXXX-XXXX-XXXX"></label>
+ <button onclick="setStatus('locked')">Khóa</button>
+ <button class="sec" onclick="setStatus('active')">Mở khóa</button>
+ <label>Hạn mới (unix giây, 0=vô hạn) <input id="exp" size="12"></label>
+ <button class="sec" onclick="setExp()">Đặt hạn</button>
+</fieldset>
+
+<fieldset>
+ <legend>Danh sách</legend>
+ <button onclick="list()">Tải danh sách key</button>
+ <button class="sec" onclick="showDevices()">Xem thiết bị của key</button>
+</fieldset>
+
+<pre id="out"></pre>
+
+<script>
+function tok(){ return document.getElementById('tok').value.trim(); }
+function saveTok(){
+  localStorage.setItem('adminTok', tok());
+  document.getElementById('tokState').textContent = tok() ? '✓ đã lưu' : 'trống';
+}
+function api(path, method, body, cb){
+  fetch(path, {
+    method: method,
+    headers: {'Content-Type':'application/json','X-Admin-Token': tok()},
+    body: body ? JSON.stringify(body) : undefined
+  }).then(r => r.json()).then(cb).catch(e => {
+    document.getElementById('out').textContent = 'Lỗi: ' + e;
+  });
+}
+function gen(){
+  api('/admin/keys','POST',{
+    count: +document.getElementById('count').value,
+    max_devices: +document.getElementById('maxdev').value,
+    expires_days: +document.getElementById('days').value,
+    note: document.getElementById('note').value
+  }, r => {
+    document.getElementById('out').textContent = (r.keys||[]).join('\n');
+    list();
+  });
+}
+function list(){
+  api('/admin/keys','GET',null, r => {
+    let rows = (r.keys||[]).map(k =>
+      '<tr><td>'+k.key+'</td><td>'+k.status+'</td><td>'+k.max_devices+'</td><td>'+k.devices+'</td><td>'
+      + (k.expires_at ? new Date(k.expires_at*1000).toLocaleDateString('vi') : 'vô hạn') +'</td><td>'
+      + (k.note||'') +'</td></tr>');
+    document.getElementById('out').innerHTML =
+      '<table><tr><th>Key</th><th>Trạng thái</th><th>Max máy</th><th>Đang dùng</th><th>Hạn</th><th>Ghi chú</th></tr>'
+      + rows.join('') + '</table>';
+  });
+}
+function setStatus(s){
+  api('/admin/keys/status','POST',{key: document.getElementById('lockKey').value.trim().toUpperCase(), status: s},
+    r => { document.getElementById('out').textContent = 'Cập nhật: ' + JSON.stringify(r); list(); });
+}
+function setExp(){
+  api('/admin/keys/expire','POST',{key: document.getElementById('lockKey').value.trim().toUpperCase(),
+    expires_at: +document.getElementById('exp').value || 0},
+    r => { document.getElementById('out').textContent = 'Cập nhật: ' + JSON.stringify(r); list(); });
+}
+function showDevices(){
+  const k = document.getElementById('lockKey').value.trim().toUpperCase();
+  api('/admin/devices?key='+encodeURIComponent(k),'GET',null, r => {
+    document.getElementById('out').textContent = (r.devices||[]).map(d =>
+      d.device_id + '  lần đầu: ' + new Date(d.first_seen*1000).toLocaleString('vi')
+      + '  gần nhất: ' + new Date(d.last_seen*1000).toLocaleString('vi')).join('\n') || '(không có)';
+  });
+}
+(function(){
+  const saved = localStorage.getItem('adminTok');
+  if (saved) { document.getElementById('tok').value = saved;
+    document.getElementById('tokState').textContent = '✓ đã lưu'; }
+})();
+</script>
+</body>
+</html>
