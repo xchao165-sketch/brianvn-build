@@ -226,8 +226,14 @@ struct PatchProjectsView: View {
         .padding(.vertical, 4)
     }
 
-    /// Game artwork from Assets.car (CONFIRMED asset names), with an SF Symbol
-    /// fallback for simulator/preview builds where the catalog is unavailable.
+    /// Game artwork.
+    ///
+    /// CONFIRMED from the original Assets.car: asset names "FreeFireTH" /
+    /// "FreeFireMAX", filenames "FreeFireTH.png" (150×150) and
+    /// "FreeFireMAX.png" (200×200). Pixel data is JPEG_HG-compressed and
+    /// cannot be decoded outside Apple's CoreUI toolchain (UNKNOWN), so the
+    /// imagesets ship with documented placeholder renditions at the confirmed
+    /// dimensions; drop in the real PNGs to complete fidelity.
     @ViewBuilder
     private func gameArtwork(for game: SupportedGame) -> some View {
         Group {
