@@ -1,4 +1,4 @@
-import SwiftUI
+﻿import SwiftUI
 import UIKit
 
 @main
@@ -26,7 +26,7 @@ struct ThreeOneOSFiveApp: App {
 
     init() {
         setupLogCapture()
-        log("app: BRIAN VN launching — iOS \(AppInfo.osVersion) (\(AppInfo.osBuild)) \(AppInfo.machineName)")
+        log("app: BRIAN VN launching â€” iOS \(AppInfo.osVersion) (\(AppInfo.osBuild)) \(AppInfo.machineName)")
     }
 
     private var language: AppLanguage {
@@ -53,6 +53,36 @@ struct ThreeOneOSFiveApp: App {
         }
     }
 
+    /// License/trial gating, identical flow across variants. QA_NO_KEY swaps
+    /// in QALicenseProvider (local entitlement) without touching production.
+    @ViewBuilder
+    private var gatedContent: some View {
+#if QA_NO_KEY
+        if licenseManager.isLicensed {
+            mainContent
+        } else {
+            LicenseGateView<QALicenseProvider>()
+                .environmentObject(licenseManager)
+        }
+#elseif NOKEY
+        mainContent
+#elseif TRIAL
+        if trialGate.isOpen {
+            mainContent
+        } else {
+            TrialGateView()
+                .environmentObject(trialGate)
+        }
+#else
+        if licenseManager.isLicensed {
+            mainContent
+        } else {
+            LicenseGateView<LicenseManager>()
+                .environmentObject(licenseManager)
+        }
+#endif
+    }
+
     var body: some Scene {
         WindowGroup {
             ZStack {
@@ -66,30 +96,7 @@ struct ThreeOneOSFiveApp: App {
                             updateURL: remoteFeatures.updateURL ?? AppInfo.projectURL
                         )
                     } else {
-#if QA_NO_KEY
-                        if licenseManager.isLicensed {
-                            mainContent
-                        } else {
-                            LicenseGateView()
-                                .environmentObject(licenseManager)
-                        }
-#elseif NOKEY
-                        mainContent
-#elseif TRIAL
-                        if trialGate.isOpen {
-                            mainContent
-                        } else {
-                            TrialGateView()
-                                .environmentObject(trialGate)
-                        }
-#else
-                        if licenseManager.isLicensed {
-                            mainContent
-                        } else {
-                            LicenseGateView()
-                                .environmentObject(licenseManager)
-                        }
-#endif
+                        gatedContent
                     }
                 }
                 .environment(\.appLanguage, language)
@@ -254,13 +261,13 @@ class AppState: ObservableObject {
                 if ok {
                     self.exploitStatus = .success(method: "kexploit")
                     if KernelExploit.requiresSandboxEscape {
-                        log("app: kernel exploit success — sandbox access verified")
+                        log("app: kernel exploit success â€” sandbox access verified")
                     } else {
-                        log("app: kernel exploit success — kernel access active")
+                        log("app: kernel exploit success â€” kernel access active")
                     }
                 } else {
                     self.exploitStatus = .failed(method: "kexploit", code: -1)
-                    log("app: kernel exploit failed — relaunch the app before retrying")
+                    log("app: kernel exploit failed â€” relaunch the app before retrying")
                 }
             }
         }
