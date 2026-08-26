@@ -1,4 +1,4 @@
-import Foundation
+﻿import Foundation
 
 final class FFMPatchController: ObservableObject, Identifiable {
     let id = "ffm"
@@ -45,7 +45,7 @@ final class FFMPatchController: ObservableObject, Identifiable {
 
     func openGame() {
         if !LSAppOpen(game.bundleIdentifier) {
-            errorMessage = "Bundle \(game.bundleIdentifier) chưa được cài đặt."
+            errorMessage = "Bundle \(game.bundleIdentifier) chÆ°a Ä‘Æ°á»£c cÃ i Ä‘áº·t."
         }
     }
 
@@ -58,7 +58,7 @@ final class FFMPatchController: ObservableObject, Identifiable {
             await MainActor.run {
                 manifestRevision = manifest.revision
                 UserDefaults.standard.set(manifest.revision, forKey: GamePatchConfig.featureManifestKey)
-                for feature in manifest.features where feature.enabled {
+                for feature in (manifest.features ?? []) where feature.enabled {
                     if !packageIDs.contains(feature.id) {
                         packageIDs.append(feature.id)
                     }
@@ -66,7 +66,7 @@ final class FFMPatchController: ObservableObject, Identifiable {
                 persist()
             }
         } catch {
-            log("patch: remote feature manifest unavailable — \(error.localizedDescription)")
+            log("patch: remote feature manifest unavailable â€” \(error.localizedDescription)")
             await MainActor.run {
                 status = .failed(error.localizedDescription)
             }

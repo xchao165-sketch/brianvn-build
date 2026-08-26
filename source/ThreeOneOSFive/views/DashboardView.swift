@@ -1,75 +1,74 @@
 import SwiftUI
 import UIKit
 
+/// Home tab dashboard.
+///
+/// Evidence:
+/// - CONFIRMED: section content keys all exist in the original IPA localization
+///   (dashboard.device_name, kernel_status, exploit_access, run_exploit,
+///   refresh_access, open_browser, open_editor, features, installation, ...).
+/// - CONFIRMED: toolbar has terminal (logs) + gear (settings) buttons
+///   (accessibility.open_logs / accessibility.open_settings).
+/// - INFERRED: exact section ordering and row grouping.
+/// - INFERRED: "Open File Browser" switches to the Files tab (the app has a
+///   dedicated Files tab; a modal duplicate would be redundant).
 struct DashboardView: View {
     @Environment(\.appLanguage) private var language
     @EnvironmentObject private var appState: AppState
-    @AppStorage("features.cleaner.enabled") private var cleanerEnabled = true
-    @AppStorage("features.wallpapers.enabled") private var wallpapersEnabled = true
+    @Binding var cleanerEnabled: Bool
+    @Binding var wallpapersEnabled: Bool
+    let wallpapersSupported: Bool
+    let onOpenFiles: () -> Void
+
     @State private var showSettings = false
     @State private var showLogs = false
-    @State private var showBrowser = false
     @State private var showEditor = false
-    @State private var selectedGame: SupportedGame?
-    @State private var tabSession = FilesTabSession()
 
-    @ObservedObject var ffthController: FFTHPatchController
-    @ObservedObject var ffmController: FFMPatchController
+    var body: some View {
+        NavigationStack {
+            List {
+                if !appState.isSupported {
+                    unsupportedSection
+                }
+                deviceSection
+                if showKernelStatus {
+                    kernelStatusSection
+                }
+                exploitAccessSection
+                actionsSection
+                featuresSection
+                installationSection
+            }
+            .listStyle(.insetGrouped)
+            .navigationBarTitleDisplayMode(.inline)
+            .tint(AppTheme.accent)
+            .toolbar {
+                ToolbarItem(placement: .navigationBarTrailing) {
+                    Button { showLogs = true } label: {
+                        Image(systemName: "apple.terminal")
+                    }
+                    .accessibilityLabel(language.text("accessibility.open_logs"))
+                }
+                ToolbarItem(placement: .navigationBarTrailing) {
+                    Button { showSettings = true } label: {
+                        Image(systemName: "gearshape")
+                    }
+                    .accessibilityLabel(language.text("accessibility.open_settings"))
+                }
+            }
+            .sheet(isPresented: $showSettings) { SettingsView() }
+            .sheet(isPresented: $showLogs) { LogView() }
+            .sheet(isPresented: $showEditor) {
+                GestaltEditorView(canEdit: appState.exploitStatus.isSuccess)
+            }
+        }
+    }
 
     private var showKernelStatus: Bool {
         appState.kernelExploitApplicable && AppInfo.versionTuple.major < 26
     }
 
-    var body: some View {
-        List {
-            if !appState.isSupported {
-                unsupportedSection
-            }
-            deviceSection
-            if showKernelStatus {
-                kernelStatusSection
-            }
-            exploitAccessSection
-            actionsSection
-            gamesSection
-            featuresSection
-            installationSection
-        }
-        .listStyle(.insetGrouped)
-        .navigationBarTitleDisplayMode(.inline)
-        .tint(AppTheme.accent)
-        .toolbar {
-            ToolbarItem(placement: .navigationBarTrailing) {
-                Button { showLogs = true } label: {
-                    Image(systemName: "apple.terminal")
-                }
-                .accessibilityLabel(language.text("accessibility.open_logs"))
-            }
-            ToolbarItem(placement: .navigationBarTrailing) {
-                Button { showSettings = true } label: {
-                    Image(systemName: "gearshape")
-                }
-                .accessibilityLabel(language.text("accessibility.open_settings"))
-            }
-        }
-        .sheet(isPresented: $showSettings) { SettingsView() }
-        .sheet(isPresented: $showLogs) { LogView() }
-        .sheet(isPresented: $showBrowser) {
-            AppDataBrowserView(tabSession: $tabSession)
-        }
-        .sheet(isPresented: $showEditor) {
-            GestaltEditorView(canEdit: appState.exploitStatus.isSuccess)
-        }
-        .sheet(item: $selectedGame) { game in
-            if game == .ffth {
-                GameSelectionView(game: game, controller: ffthController)
-            } else {
-                GameSelectionView(game: game, controller: ffmController)
-            }
-        }
-    }
-
-    // MARK: - Unsupported
+    // MARK: - Unsupported (conditional)
 
     private var unsupportedSection: some View {
         Section {
@@ -78,16 +77,15 @@ struct DashboardView: View {
                     .foregroundStyle(Color.red)
             }
             Text(language.text(
-                "dashboard.unsupported_footer",
-                AppInfo.osVersion,
-                AppInfo.osBuild
+                "dashboard.unsupported_message",
+                AppInfo.osVersion
             ))
             .font(.footnote)
             .foregroundStyle(.secondary)
         }
     }
 
-    // MARK: - Device Section
+    // MARK: - Device
 
     private var deviceSection: some View {
         Section {
@@ -116,7 +114,7 @@ struct DashboardView: View {
         }
     }
 
-    // MARK: - Kernel Status Section
+    // MARK: - Kernel status (conditional)
 
     private var kernelStatusSection: some View {
         Section {
@@ -138,7 +136,7 @@ struct DashboardView: View {
         }
     }
 
-    // MARK: - Exploit Access Section
+    // MARK: - Exploit access
 
     private var exploitAccessSection: some View {
         Section {
@@ -187,13 +185,11 @@ struct DashboardView: View {
         }
     }
 
-    // MARK: - Actions Section
+    // MARK: - Actions
 
     private var actionsSection: some View {
         Section {
-            Button {
-                showBrowser = true
-            } label: {
+            Button(action: onOpenFiles) {
                 HStack(spacing: 12) {
                     AppRowIcon(systemName: "folder.fill")
                     Text(language.text("dashboard.open_browser"))
@@ -206,9 +202,7 @@ struct DashboardView: View {
             }
             .accessibilityHint(language.text("dashboard.browser_footer"))
 
-            Button {
-                showEditor = true
-            } label: {
+            Button { showEditor = true } label: {
                 HStack(spacing: 12) {
                     AppRowIcon(systemName: "slider.horizontal.3")
                     Text(language.text("dashboard.open_editor"))
@@ -225,59 +219,17 @@ struct DashboardView: View {
         }
     }
 
-    // MARK: - Games Section
-
-    private var gamesSection: some View {
-        Section {
-            gameRow(game: .ffth, isReady: ffthController.isInstalled)
-            gameRow(game: .ffm, isReady: ffmController.isInstalled)
-        } header: {
-            Text(language.text("dashboard.games"))
-        } footer: {
-            Text(language.text("dashboard.games_footer"))
-        }
-    }
-
-    private func gameRow(game: SupportedGame, isReady: Bool) -> some View {
-        Button {
-            selectedGame = game
-        } label: {
-            HStack(spacing: 12) {
-                Image(systemName: "gamecontroller.fill")
-                    .font(.title2)
-                    .foregroundStyle(AppTheme.accent)
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(game.displayName)
-                        .font(.headline)
-                        .foregroundStyle(.primary)
-                    Text(isReady
-                         ? language.text("dashboard.game_ready")
-                         : language.text("dashboard.game_waiting"))
-                        .font(.caption)
-                        .foregroundStyle(isReady ? .green : .secondary)
-                    Text(game.bundleIdentifier)
-                        .font(.caption2)
-                        .foregroundStyle(.tertiary)
-                }
-                Spacer()
-                Image(systemName: "chevron.right")
-                    .font(.caption.bold())
-                    .foregroundStyle(.tertiary)
-            }
-            .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-    }
-
-    // MARK: - Features Section
+    // MARK: - Features
 
     private var featuresSection: some View {
         Section {
             Toggle(isOn: $cleanerEnabled) {
                 Label(language.text("tab.cleaner"), systemImage: "sparkles")
             }
-            Toggle(isOn: $wallpapersEnabled) {
-                Label(language.text("tab.wallpapers"), systemImage: "photo.on.rectangle.angled")
+            if wallpapersSupported {
+                Toggle(isOn: $wallpapersEnabled) {
+                    Label(language.text("tab.wallpapers"), systemImage: "photo.on.rectangle.angled")
+                }
             }
         } header: {
             Text(language.text("dashboard.features"))
@@ -286,7 +238,7 @@ struct DashboardView: View {
         }
     }
 
-    // MARK: - Installation Section
+    // MARK: - Installation
 
     private var installationSection: some View {
         Section {
@@ -301,7 +253,13 @@ struct DashboardView: View {
     }
 }
 
-// MARK: - Gestalt Editor
+// MARK: - Gestalt Editor sheet
+//
+// INFERRED reconstruction: the original binary confirms the entry point
+// (dashboard.open_editor + accessibility.open_editor_hint = "Opens the
+// MobileGestalt feature editor") and direct manipulation of the
+// `com.apple.mobilegestaltcache` store, but the editor's view type is
+// specialized away in the binary, so its internal layout cannot be recovered.
 
 struct GestaltEditorView: View {
     @Environment(\.appLanguage) private var language

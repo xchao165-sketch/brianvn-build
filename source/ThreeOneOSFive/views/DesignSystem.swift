@@ -21,6 +21,20 @@ enum AppTheme {
     static let selectionIconSize: CGFloat = 18
 }
 
+// Evidence: the original binary contains the SwiftUI accessor for
+// EnvironmentValues.tintColor (app-module extension). Default value INFERRED
+// to be the accent color.
+private struct TintColorKey: EnvironmentKey {
+    static let defaultValue = AppTheme.accent
+}
+
+extension EnvironmentValues {
+    var tintColor: Color {
+        get { self[TintColorKey.self] }
+        set { self[TintColorKey.self] = newValue }
+    }
+}
+
 struct AppRowIcon: View {
     let systemName: String
     var tint: Color = AppTheme.accent

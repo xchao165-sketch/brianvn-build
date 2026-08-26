@@ -95,6 +95,17 @@ enum AppInfo {
         }
     }
     static var launchAttestationToken: String { DisplayIdentityAttestationToken() }
+    /// Marketing version shown to users ("AppReleaseDisplayVersion" in the
+    /// original Info.plist, falling back to CFBundleShortVersionString).
+    static var displayVersion: String {
+        Bundle.main.object(forInfoDictionaryKey: "AppReleaseDisplayVersion") as? String
+            ?? Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String
+            ?? "1.0"
+    }
+    /// Fallback destination for forced-update flows without a manifest URL.
+    static var projectURL: URL {
+        URL(string: "https://github.com/YangJiiii/3105/releases/latest")!
+    }
     static var isHomeButton: Bool {
         let sel = NSSelectorFromString("_hasHomeButton")
         return UIDevice.responds(to: sel) && (UIDevice.perform(sel)?.takeUnretainedValue() as? Bool ?? false)

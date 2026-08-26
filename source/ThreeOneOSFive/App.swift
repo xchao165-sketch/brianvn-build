@@ -6,7 +6,13 @@ struct ThreeOneOSFiveApp: App {
     @StateObject private var appState = AppState()
     @StateObject private var patchDraftCoordinator = PatchDraftCoordinator()
     @StateObject private var fileOperationCoordinator = FileOperationCoordinator()
-#if !NOKEY
+    @StateObject private var remoteFeatures = RemoteFeatureController.shared
+#if QA_NO_KEY
+    /// QA/Test entitlement provider. Same gate flow as production, but the
+    /// entitlement is provisioned locally so no Production License Key entry
+    /// is required. The production LicenseManager path is untouched.
+    @StateObject private var licenseManager = QALicenseProvider.shared
+#elseif !NOKEY
     @StateObject private var licenseManager = LicenseManager.shared
 #endif
 #if TRIAL
@@ -28,7 +34,7 @@ struct ThreeOneOSFiveApp: App {
     }
 
     /// The full app content with all shared environment modifiers.
-    /// Identical across the NOKEY / TRIAL / PAID build variants.
+    /// Identical across the QA / NOKEY / TRIAL / PAID build variants.
     private var mainContent: some View {
         ContentView()
             .environmentObject(appState)
@@ -51,23 +57,40 @@ struct ThreeOneOSFiveApp: App {
         WindowGroup {
             ZStack {
                 Group {
-#if NOKEY
-                    mainContent
+                    if remoteFeatures.requiresUpdate {
+                        // Forced-update gate (PROXY build behavior:
+                        // _requiresUpdate / _requiredVersion / _updateURL).
+                        UpdateRequiredView(
+                            requiredVersion: remoteFeatures.requiredVersion ?? "",
+                            currentVersion: AppInfo.displayVersion,
+                            updateURL: remoteFeatures.updateURL ?? AppInfo.projectURL
+                        )
+                    } else {
+#if QA_NO_KEY
+                        if licenseManager.isLicensed {
+                            mainContent
+                        } else {
+                            LicenseGateView()
+                                .environmentObject(licenseManager)
+                        }
+#elseif NOKEY
+                        mainContent
 #elseif TRIAL
-                    if trialGate.isOpen {
-                        mainContent
-                    } else {
-                        TrialGateView()
-                            .environmentObject(trialGate)
-                    }
+                        if trialGate.isOpen {
+                            mainContent
+                        } else {
+                            TrialGateView()
+                                .environmentObject(trialGate)
+                        }
 #else
-                    if licenseManager.isLicensed {
-                        mainContent
-                    } else {
-                        LicenseGateView()
-                            .environmentObject(licenseManager)
-                    }
+                        if licenseManager.isLicensed {
+                            mainContent
+                        } else {
+                            LicenseGateView()
+                                .environmentObject(licenseManager)
+                        }
 #endif
+                    }
                 }
                 .environment(\.appLanguage, language)
                 .environment(\.locale, language.locale)
@@ -109,6 +132,11 @@ struct ThreeOneOSFiveApp: App {
                     checkForUpdate()
                 }
             }
+            .task {
+                // Remote feature manifest (PROXY layer). Loads once; drives the
+                // forced-update check and remote patch package availability.
+                await RemoteFeatureController.shared.load()
+            }
             .onChange(of: scenePhase) { phase in
                 guard phase == .active, !showOnboarding else { return }
                 appState.detectSupport()
@@ -120,6 +148,9 @@ struct ThreeOneOSFiveApp: App {
     }
 }
 
+/// Access state shown on the Home dashboard's "Exploit access" row.
+/// (Display strings CONFIRMED in the original localization; enum is an
+/// internal reconstruction detail.)
 enum ExploitAccessStatus: Equatable {
     case notRequested
     case requesting
@@ -152,7 +183,6 @@ class AppState: ObservableObject {
 
     var isSupported: Bool { unsupportedMessage == nil }
 
-    /// Access state shown on the dashboard's "Exploit access" row.
     var exploitAccess: ExploitAccessStatus {
         if kernelExploitRunning { return .requesting }
         if exploitStatus.isSuccess { return .ready }

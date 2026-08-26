@@ -143,23 +143,10 @@ enum FFMPatchPreset: String, CaseIterable, Identifiable {
     }
 }
 
-// MARK: - FeatureDefinition (remote manifest entry)
-
-struct FeatureDefinition: Decodable, Identifiable {
-    let id: String
-    let file: String
-    let title: String
-    let detail: String
-    let icon: String
-    let enabled: Bool
-}
-
-// MARK: - RemoteFeatureManifest
-
-struct RemoteFeatureManifest: Decodable {
-    let revision: Int
-    let features: [FeatureDefinition]
-}
+// MARK: - FeatureDefinition / RemoteFeatureManifest
+//
+// Moved to RemoteFeatureController.swift (the PROXY build's remote layer owns
+// these types alongside AuthorizationResponse / VerificationResponse).
 
 // MARK: - GameCard model
 

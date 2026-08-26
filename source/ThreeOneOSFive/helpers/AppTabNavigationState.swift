@@ -1,13 +1,26 @@
+import Combine
 import Foundation
 
-struct FileBrowserDestination: Hashable {
+/// Wallpaper tab availability per iOS generation (from the original 3105 source).
+enum WallpaperFeatureSupportPolicy {
+    static func isSupported(major: Int) -> Bool {
+        switch major {
+        case 17, 18, 26, 27:
+            return true
+        default:
+            return false
+        }
+    }
+}
+
+struct FileBrowserDestination: Hashable, Codable {
     let containerPath: String
     let startPath: String
     let title: String
     let bundleID: String?
 }
 
-struct FilesTabState: Identifiable, Equatable {
+struct FilesTabState: Identifiable, Equatable, Codable {
     let id: UUID
     var customTitle: String?
     var navigationPath: [FileBrowserDestination]
@@ -21,7 +34,7 @@ struct FilesTabState: Identifiable, Equatable {
     }
 }
 
-struct FilesTabSession: Equatable {
+struct FilesTabSession: Equatable, Codable {
     private(set) var tabs: [FilesTabState]
     private(set) var selectedTabID: UUID
 
@@ -76,5 +89,79 @@ struct FilesTabSession: Equatable {
         guard let keptTab = tabs.first(where: { $0.id == id }) else { return }
         tabs = [keptTab]
         selectedTabID = id
+    }
+}
+
+/// Root navigation state for the bottom tab bar (compact) / sidebar (regular).
+///
+/// Evidence:
+/// - CONFIRMED: `AppTabNavigationState` type name in the original binary.
+/// - CONFIRMED: serialization keys recovered from the binary's coding metadata:
+///   schemaVersion, selectedTab, filesTabs{tabs[{id, customTitle, navigationPath}], selectedTabID}.
+final class AppTabNavigationState: ObservableObject {
+    private static let storageKey = "app.tabNavigation.v1"
+    private static let currentSchemaVersion = 1
+
+    @Published var selectedTab: Int {
+        didSet { persist() }
+    }
+
+    @Published var filesTabs: FilesTabSession {
+        didSet { persist() }
+    }
+
+    init(selectedTab: Int = AppSection.home.rawValue) {
+        self.selectedTab = selectedTab
+        self.filesTabs = FilesTabSession()
+        restore()
+    }
+
+    func select(_ tab: Int) {
+        guard AppSection(rawValue: tab) != nil else { return }
+        selectedTab = tab
+    }
+
+    func setFilesTabs(_ session: FilesTabSession) {
+        filesTabs = session
+    }
+
+    /// Keeps the selection valid when feature toggles remove tabs.
+    func reconcileSelection(with visibility: FeatureVisibility) {
+        if let section = AppSection(rawValue: selectedTab), visibility.isVisible(section) {
+            return
+        }
+        selectedTab = AppSection.home.rawValue
+    }
+
+    // MARK: - Persistence (shape matches the original binary's coding keys)
+
+    private struct Snapshot: Codable {
+        let schemaVersion: Int
+        let selectedTab: Int
+        let filesTabs: FilesTabSession?
+    }
+
+    private func persist() {
+        let snapshot = Snapshot(
+            schemaVersion: Self.currentSchemaVersion,
+            selectedTab: selectedTab,
+            filesTabs: filesTabs
+        )
+        if let data = try? JSONEncoder().encode(snapshot) {
+            UserDefaults.standard.set(data, forKey: Self.storageKey)
+        }
+    }
+
+    private func restore() {
+        guard let data = UserDefaults.standard.data(forKey: Self.storageKey),
+              let snapshot = try? JSONDecoder().decode(Snapshot.self, from: data),
+              snapshot.schemaVersion == Self.currentSchemaVersion,
+              AppSection(rawValue: snapshot.selectedTab) != nil else {
+            return
+        }
+        selectedTab = snapshot.selectedTab
+        if let filesTabs = snapshot.filesTabs {
+            self.filesTabs = filesTabs
+        }
     }
 }

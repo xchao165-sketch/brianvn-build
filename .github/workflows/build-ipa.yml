@@ -19,6 +19,10 @@ jobs:
       fail-fast: false
       matrix:
         include:
+          - variant: qa
+            conditions: 'SWIFT_ACTIVE_COMPILATION_CONDITIONS="$(inherited) QA_NO_KEY"'
+            unsigned_name: BRIANVN-qa-unsigned
+            signed_name: BRIANVN-qa-signed
           - variant: paid
             conditions: ""
             unsigned_name: BRIANVN-unsigned

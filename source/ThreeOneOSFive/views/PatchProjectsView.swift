@@ -12,6 +12,9 @@ struct PatchProjectsView: View {
     @Environment(\.appLanguage) private var language
     @EnvironmentObject private var draftCoordinator: PatchDraftCoordinator
     @StateObject private var store = PatchProjectStore()
+    @StateObject private var ffthController = FFTHPatchController()
+    @StateObject private var ffmController = FFMPatchController()
+    @State private var selectedGame: SupportedGame?
     @State private var showCreate = false
     @State private var showImporter = false
     @State private var searchText = ""
@@ -56,6 +59,7 @@ struct PatchProjectsView: View {
                 )
                 Divider()
                 List {
+                    gamesSection
                     if store.items.isEmpty && !store.isBusy {
                         emptyState
                             .listRowSeparator(.hidden)
@@ -124,6 +128,13 @@ struct PatchProjectsView: View {
                     store.create(project: project, password: password)
                 }
             }
+            .sheet(item: $selectedGame) { game in
+                if game == .ffth {
+                    GameSelectionView(game: game, controller: ffthController)
+                } else {
+                    GameSelectionView(game: game, controller: ffmController)
+                }
+            }
             .sheet(item: $draftCoordinator.request) { request in
                 PatchProjectEditorView(
                     existingProject: nil,
@@ -155,6 +166,80 @@ struct PatchProjectsView: View {
         guard let request = draftCoordinator.importRequest else { return }
         draftCoordinator.clearImport()
         store.importPackage(from: request.source)
+    }
+
+    // MARK: - Games
+    //
+    // Evidence: Assets.car ships exactly two game images (FreeFireTH,
+    // FreeFireMAX) and the binary defines GameCard / GameSelectionView /
+    // FFTHPatchController / FFMPatchController — the Patches tab presents the
+    // two games as cards that open per-game patch configuration.
+
+    private var gamesSection: some View {
+        Section {
+            gameCardRow(.ffth)
+            gameCardRow(.ffm)
+        } footer: {
+            Text(language.text("patch.workspace_detail_footer"))
+        }
+    }
+
+    private func gameCardRow(_ game: SupportedGame) -> some View {
+        let installed = game == .ffth ? ffthController.isInstalled : ffmController.isInstalled
+        return HStack(spacing: 12) {
+            Button {
+                selectedGame = game
+            } label: {
+                HStack(spacing: 12) {
+                    gameArtwork(for: game)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(game.displayName)
+                            .font(.headline)
+                            .foregroundStyle(.primary)
+                        Text(installed ? "ready" : game.bundleIdentifier)
+                            .font(.caption)
+                            .foregroundStyle(installed ? Color.green : Color.secondary)
+                    }
+                    Spacer()
+                    Image(systemName: "chevron.right")
+                        .font(.caption.bold())
+                        .foregroundStyle(.tertiary)
+                }
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+
+            Button {
+                if game == .ffth {
+                    ffthController.openGame()
+                } else {
+                    ffmController.openGame()
+                }
+            } label: {
+                Image(systemName: "arrow.up.right.circle.fill")
+                    .font(.title3)
+                    .foregroundStyle(AppTheme.accent)
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(GamePatchConfig.openDirectlyPrefix + game.displayName)
+        }
+        .padding(.vertical, 4)
+    }
+
+    /// Game artwork from Assets.car (CONFIRMED asset names), with an SF Symbol
+    /// fallback for simulator/preview builds where the catalog is unavailable.
+    @ViewBuilder
+    private func gameArtwork(for game: SupportedGame) -> some View {
+        Group {
+            switch game {
+            case .ffth:
+                Image("FreeFireTH").resizable().scaledToFill()
+            case .ffm:
+                Image("FreeFireMAX").resizable().scaledToFill()
+            }
+        }
+        .frame(width: 48, height: 48)
+        .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
     }
 
     @ViewBuilder

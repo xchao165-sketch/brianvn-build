@@ -1,4 +1,4 @@
-// !UTF8*0
+﻿// !UTF8*0
 {
 	archiveVersion = 1;
 	classes = {
@@ -7,6 +7,9 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		3105Q101 /* FeatureVisibility.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3105Q001; };
+		3105Q102 /* QALicenseProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3105Q002; };
+		3105Q103 /* PRBPosterSupport.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3105Q003; };
 		3105A200 /* App.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3105A020; };
 		3105A201 /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3105A021; };
 		3105A203 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3105A023; };
@@ -84,6 +87,9 @@
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
+		3105Q001 /* FeatureVisibility.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FeatureVisibility.swift; sourceTree = "<group>"; };
+		3105Q002 /* QALicenseProvider.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QALicenseProvider.swift; sourceTree = "<group>"; };
+		3105Q003 /* PRBPosterSupport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PRBPosterSupport.swift; sourceTree = "<group>"; };
 		3105A010 /* 3105.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "3105.app"; sourceTree = BUILT_PRODUCTS_DIR; };
 		3105A020 /* App.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = App.swift; sourceTree = "<group>"; };
 		3105A021 /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
@@ -310,6 +316,9 @@
 				3105L003 /* FFMPatchController.swift */,
 				3105L002 /* GamePatchModels.swift */,
 				3105L001 /* LicenseManager.swift */,
+				3105Q001 /* FeatureVisibility.swift */,
+				3105Q002 /* QALicenseProvider.swift */,
+				3105Q003 /* PRBPosterSupport.swift */,
 			);
 			path = helpers;
 			sourceTree = "<group>";
@@ -462,6 +471,9 @@
 				3105L10C,
 				3105L10D,
 				3105L10E,
+				3105Q101,
+				3105Q102,
+				3105Q103,
 				3105I201,
 			);
 			runOnlyForDeploymentPostprocessing = 0;

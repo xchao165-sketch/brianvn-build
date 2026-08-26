@@ -6,12 +6,15 @@
 //  IPA binary: state fields _isLicensed / _isVerifying / _message, and the
 //  hardcoded Vietnamese copy recovered from the binary's string constants.
 //
+//  Generic over LicenseProviding so QA builds (QA_NO_KEY) can drive the SAME
+//  gate UI with QALicenseProvider while production keeps LicenseManager.
+//
 
 import SwiftUI
 
-struct LicenseGateView: View {
+struct LicenseGateView<Provider: LicenseProviding>: View {
     @Environment(\.appLanguage) private var language
-    @EnvironmentObject private var licenseManager: LicenseManager
+    @EnvironmentObject private var licenseManager: Provider
     @State private var key = ""
     @State private var appeared = false
 
