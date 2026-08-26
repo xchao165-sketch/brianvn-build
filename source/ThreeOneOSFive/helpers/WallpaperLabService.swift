@@ -15,11 +15,22 @@ enum WallpaperAccessProbe {
         requiredExtensionIdentifiers: Set<String>? = nil,
         fileManager: FileManager = .default
     ) throws -> WallpaperAccessReport {
-        let layout = try WallpaperLayoutScanner.scan(
+        // Resolve through the PosterBoard store type (CONFIRMED name); scan
+        // remains the single validation source of truth.
+        guard let store = PRBPosterExtensionDataStore(
             containerURL: containerURL,
-            rootValidator: rootValidator,
-            fileManager: fileManager
-        )
+            rootValidator: rootValidator
+        ) else {
+            // Distinguish unavailable store vs unsupported layout the way
+            // WallpaperLayoutScanner.scan reports them.
+            _ = try WallpaperLayoutScanner.scan(
+                containerURL: containerURL,
+                rootValidator: rootValidator,
+                fileManager: fileManager
+            )
+            throw WallpaperLabError.posterStoreUnavailable
+        }
+        let layout = store.layout
         var descriptorCount = 0
         for descriptorDirectory in layout.extensionDescriptorDirectories.values {
             let names = (try? fileManager.contentsOfDirectory(atPath: descriptorDirectory.path)) ?? []

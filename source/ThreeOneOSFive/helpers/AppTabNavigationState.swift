@@ -1,7 +1,9 @@
 import Combine
 import Foundation
 
-/// Wallpaper tab availability per iOS generation (from the original 3105 source).
+/// Wallpaper tab availability per iOS generation.
+/// STRONGLY_INFERRED: matches upstream 3105 reference; consistent with the
+/// binary's wallpaper subsystem strings.
 enum WallpaperFeatureSupportPolicy {
     static func isSupported(major: Int) -> Bool {
         switch major {
@@ -110,7 +112,11 @@ final class AppTabNavigationState: ObservableObject {
         didSet { persist() }
     }
 
+    private var isRestoring = false
+
     init(selectedTab: Int = AppSection.home.rawValue) {
+        isRestoring = true
+        defer { isRestoring = false }
         self.selectedTab = selectedTab
         self.filesTabs = FilesTabSession()
         restore()
@@ -142,6 +148,7 @@ final class AppTabNavigationState: ObservableObject {
     }
 
     private func persist() {
+        guard !isRestoring else { return }
         let snapshot = Snapshot(
             schemaVersion: Self.currentSchemaVersion,
             selectedTab: selectedTab,

@@ -1,4 +1,4 @@
-﻿import Foundation
+import Foundation
 
 final class FFMPatchController: ObservableObject, Identifiable {
     let id = "ffm"
@@ -15,6 +15,9 @@ final class FFMPatchController: ObservableObject, Identifiable {
         packageIDs = UserDefaults.standard.stringArray(forKey: game.bundledPatchIDsKey)
             ?? game.bundledPatchIDs
     }
+
+    /// INFERRED: symmetric with FFTH's hardcoded "FFTH đã sấn sàng".
+    var readyMessage: String { "FFM đã sẵn sàng" }
 
     var isInstalled: Bool {
         LSAppIsInstalled(game.bundleIdentifier)
@@ -45,7 +48,7 @@ final class FFMPatchController: ObservableObject, Identifiable {
 
     func openGame() {
         if !LSAppOpen(game.bundleIdentifier) {
-            errorMessage = "Bundle \(game.bundleIdentifier) chÆ°a Ä‘Æ°á»£c cÃ i Ä‘áº·t."
+            errorMessage = "Bundle \(game.bundleIdentifier) chưa được cài đặt."
         }
     }
 
@@ -58,15 +61,11 @@ final class FFMPatchController: ObservableObject, Identifiable {
             await MainActor.run {
                 manifestRevision = manifest.revision
                 UserDefaults.standard.set(manifest.revision, forKey: GamePatchConfig.featureManifestKey)
-                for feature in (manifest.features ?? []) where feature.enabled {
-                    if !packageIDs.contains(feature.id) {
-                        packageIDs.append(feature.id)
-                    }
-                }
+                RemoteFeatureMerge.apply(manifest, to: &packageIDs)
                 persist()
             }
         } catch {
-            log("patch: remote feature manifest unavailable â€” \(error.localizedDescription)")
+            log("patch: remote feature manifest unavailable - \(error.localizedDescription)")
             await MainActor.run {
                 status = .failed(error.localizedDescription)
             }

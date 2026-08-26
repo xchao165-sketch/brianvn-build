@@ -8,6 +8,9 @@ protocol GamePatchControllerProtocol: ObservableObject, Identifiable {
     var isBusy: Bool { get }
     var busyPreset: String? { get }
     var activeReceipts: [String] { get }
+    /// Hardcoded per-game status copy recovered from the binary
+    /// (e.g. "FFTH đã sẵn sàng").
+    var readyMessage: String { get }
     func apply(presetID: String)
     func openGame()
     func refreshManifest() async
@@ -139,6 +142,18 @@ enum FFMPatchPreset: String, CaseIterable, Identifiable {
         case .modDimitri:  return "Mod Dimitri cho Free Fire Max"
         case .proxyMagic:  return "Hiển thị vị trí vật phẩm trong trận"
         case .modM590:     return "Mod M590/Shot cho Free Fire Max"
+        }
+    }
+}
+
+/// Shared merge of enabled remote features into a game's package list.
+/// (Deduplicated from FFTH/FFM patch controllers.)
+enum RemoteFeatureMerge {
+    static func apply(_ manifest: RemoteFeatureManifest, to packageIDs: inout [String]) {
+        for feature in (manifest.features ?? []) where feature.enabled {
+            if !packageIDs.contains(feature.id) {
+                packageIDs.append(feature.id)
+            }
         }
     }
 }

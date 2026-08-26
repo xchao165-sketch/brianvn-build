@@ -35,6 +35,7 @@ struct ContentView: View {
             }
         }
         .tint(AppTheme.accent)
+        .environment(\.tintColor, AppTheme.accent)
         .imageScale(.small)
         .onChange(of: patchDraftCoordinator.request?.id) { requestID in
             if requestID != nil { tabNavigation.select(AppSection.patches.rawValue) }

@@ -102,7 +102,8 @@ enum AppInfo {
             ?? Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String
             ?? "1.0"
     }
-    /// Fallback destination for forced-update flows without a manifest URL.
+    /// INFERRED fallback destination for forced-update flows whose manifest
+    /// omits updateURL (endpoint itself is operator-configured).
     static var projectURL: URL {
         URL(string: "https://github.com/YangJiiii/3105/releases/latest")!
     }

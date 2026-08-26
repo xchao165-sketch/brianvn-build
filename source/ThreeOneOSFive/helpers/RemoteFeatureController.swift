@@ -82,7 +82,7 @@ final class RemotePatchPackageLoader {
         }
         let safeID = featureID.replacingOccurrences(of: "/", with: "_")
         let destination = FileManager.default.temporaryDirectory
-            .appendingPathComponent("\(safeID).3105")
+            .appendingPathComponent("\(safeID)-\(UUID().uuidString).3105")
         try data.write(to: destination, options: .atomic)
         log("remote: downloaded package \(featureID) (\(data.count) bytes)")
         return destination
@@ -135,14 +135,19 @@ final class RemoteFeatureController: ObservableObject {
             .appendingPathComponent("authorize")
             .appending(queryItems: [URLQueryItem(name: "id", value: featureID)]))
         request.timeoutInterval = GamePatchConfig.manifestTimeout
+        guard busyID == nil else {
+            return AuthorizationResponse(allowed: false, reason: "busy")
+        }
         do {
             busyID = featureID
             defer { busyID = nil }
             let (data, _) = try await session.data(for: request)
             return try JSONDecoder().decode(AuthorizationResponse.self, from: data)
         } catch {
-            log("remote: authorization unavailable for \(featureID) — \(error.localizedDescription)")
-            return AuthorizationResponse(allowed: true, reason: nil)
+            // UNKNOWN: the original app's failure policy is not recoverable.
+            // A conservative deny is safer than a permissive allow.
+            log("remote: authorization denied for \(featureID) (\(error.localizedDescription))")
+            return AuthorizationResponse(allowed: false, reason: "unavailable")
         }
     }
 

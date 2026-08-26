@@ -196,7 +196,7 @@ struct PatchProjectsView: View {
                         Text(game.displayName)
                             .font(.headline)
                             .foregroundStyle(.primary)
-                        Text(installed ? "ready" : game.bundleIdentifier)
+                        Text(installed ? readyMessage(for: game) : game.bundleIdentifier)
                             .font(.caption)
                             .foregroundStyle(installed ? Color.green : Color.secondary)
                     }
@@ -235,6 +235,10 @@ struct PatchProjectsView: View {
     /// imagesets ship with documented placeholder renditions at the confirmed
     /// dimensions; drop in the real PNGs to complete fidelity.
     @ViewBuilder
+    private func readyMessage(for game: SupportedGame) -> String {
+        game == .ffth ? ffthController.readyMessage : ffmController.readyMessage
+    }
+
     private func gameArtwork(for game: SupportedGame) -> some View {
         Group {
             switch game {

@@ -60,11 +60,7 @@ final class FFTHPatchController: ObservableObject, Identifiable {
             await MainActor.run {
                 manifestRevision = manifest.revision
                 UserDefaults.standard.set(manifest.revision, forKey: GamePatchConfig.featureManifestKey)
-                for feature in (manifest.features ?? []) where feature.enabled {
-                    if !packageIDs.contains(feature.id) {
-                        packageIDs.append(feature.id)
-                    }
-                }
+                RemoteFeatureMerge.apply(manifest, to: &packageIDs)
                 persist()
             }
         } catch {
