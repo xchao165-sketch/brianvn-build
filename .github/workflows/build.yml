@@ -11,7 +11,7 @@ jobs:
             -sdk iphoneos -configuration Release \
             -derivedDataPath build \
             CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
-            IPHONEOS_DEPLOYMENT_TARGET=17.0 build
+            IPHONEOS_DEPLOYMENT_TARGET=15.0 build
       - name: Package ipa
         run: |
           APP=$(find build -name "hotd0g.app" -maxdepth 6 | head -1)

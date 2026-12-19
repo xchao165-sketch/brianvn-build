@@ -1,12 +1,14 @@
-// ContentView.swift — PHANTOM AIM
-// Giao diện áp dụng patch aim cho Free Fire VN.
-// Sandbox escape: lostfnm/hotd0g (GPLv3) qua Hotd0gShim.h.
+// ContentView.swift — PHANTOM AIM v3
+// Technical dashboard for applying FF VN aim bundles.
+// Container access: lostfnm/hotd0g (GPLv3) via Hotd0gShim.h.
 
 import SwiftUI
 import UIKit
+import UniformTypeIdentifiers
 
 private let kBundle = "com.garena.ffvn"
 private let kTargetRel = "Documents/contentcache/Compulsory/ios/gameassetbundles/avatar/assetindexer.dPZCmLmuumo4oaLW5H6oNbHz1EI~3D"
+private let kCacheKey = "phantom.container.path"
 
 private let d_aim_v_ctrl = """
 VW5pdHlGUwAAAAAINS54LngAMjAxOC40LjEyZjEAAAAAAAAAtHAAAABAAAAAWwAAAkMAAAAAAAAAAAAAAAAAAB4AAQBRAQAAs/AEABJADgAIAQDwHLPoAAAABENBQi01Yzk0NDcwMGQyN2NmZGU3ZmNkZWRlZmI1ZTk4YWQ4NwAAAAAAAAAAAAAAABYAAAAAAAAAAAAAYREAAAAAAACz6AAAAAAAAGFQAAAAAAAAAAAyMDE4LjQuMTJmMQAJAAAAAQkAAABzAAAAAP//HvEaykhXQPWJcCIs6SjX6SMAAADfAAAABwAAABUBAIA3AACA/////wAAAAAAgAAAAAAAAAAAAAABAAEASAMAgKsBAID/////AQAAAAGACAAAAAAAAAAAAAEAAgExAACAMQAAgP////8CAAAAAUAIAAAAAAAAAAAAAQADAN4AAIAbAwCABAAAAAMAAAABAAgAAAAAAAAAAAABAAMAUQAAgGoAAIABAAAABAAAAAEACAAAAAAAAAAAAAEAAQDeAACAAAAAAAQAAAAFAAAAEAAAAAAAAAAAAAAAAQABAIkEAIARAAAAEAAAAAYAAAAQAAAAAAAAAAAAAAABAAIAoAMAgCIAAAABAAAABwAAABAAAAAAAAAAAAAAAAEAAgCgAwCAKwAAAAEAAAAIAAAAEAAAAAAAAAAAAAAAAQACAKADAIA0AAAAAQAAAAkAAAAQAAAAAAAAAAAAAAABAAIAoAMAgD0AAAABAAAACgAAABAAAAAAAAAAAAAAAAEAAgCgAwCARgAAAAEAAAALAAAAEAAAAAAAAAAAAAAAAQACAKADAIBPAAAAAQAAAAwAAAAQAAAAAAAAAAAAAAABAAIAoAMAgFgAAAABAAAADQAAABAAAAAAAAAAAAAA
@@ -436,39 +438,42 @@ ZmVtYWxlX2JvdHRvbV9jb3NfbmV3X092ZXJsYXkAAAARAAAAQmFzZV9mZW1hbGVfQ2hlc3QAAABkAAAA
 """
 
 extension Color {
-    init(hex: UInt32) {
+    init(hex: UInt32, alpha: Double = 1) {
         self.init(.sRGB,
                   red: Double((hex >> 16) & 0xFF) / 255,
                   green: Double((hex >> 8) & 0xFF) / 255,
                   blue: Double(hex & 0xFF) / 255,
-                  opacity: 1)
+                  opacity: alpha)
     }
 }
 
 struct Patch: Identifiable {
     let id: String
     let name: String
+    let group: String
     let detail: String
     let symbol: String
-    let c1: Color
-    let c2: Color
-    let base64: String
-    var data: Data { Data(base64Encoded: base64.replacingOccurrences(of: "\n", with: "")) ?? Data() }
+    let c1: UInt32
+    let c2: UInt32
+    let b64: String
+
+    static var cache: [String: Data] = [:]
+    var data: Data {
+        if let d = Patch.cache[id] { return d }
+        let clean = b64.replacingOccurrences(of: "\n", with: "")
+        let d = Data(base64Encoded: clean) ?? Data()
+        Patch.cache[id] = d
+        return d
+    }
 }
 
 private let patches: [Patch] = [
-    Patch(id: "aim_v_ctrl", name: "CONTROL", detail: "Không đổi gì · để kiểm chứng", symbol: "circle.dashed",
-          c1: Color(hex: 0x444444), c2: Color(hex: 0x777777), base64: d_aim_v_ctrl),
-    Patch(id: "aim_v_s200", name: "AIM DRAG", detail: "Vùng hút phình +100%", symbol: "dot.scope",
-          c1: Color(hex: 0x00E5FF), c2: Color(hex: 0x0077FF), base64: d_aim_v_s200),
-    Patch(id: "aim_v_up40", name: "AIM HEAD", detail: "Dời điểm hút lên 0.40 m", symbol: "arrow.up.to.line",
-          c1: Color(hex: 0xFFB300), c2: Color(hex: 0xFF6A00), base64: d_aim_v_up40),
-    Patch(id: "bone_all_s115", name: "AIM BODY", detail: "Toàn bộ 48 xương +15%", symbol: "figure.stand",
-          c1: Color(hex: 0xB388FF), c2: Color(hex: 0x6A3DE8), base64: d_bone_all_s115),
-    Patch(id: "bone_head_s160", name: "HEAD MAX", detail: "Riêng xương đầu +60%", symbol: "target",
-          c1: Color(hex: 0xFF4081), c2: Color(hex: 0xC2185B), base64: d_bone_head_s160),
-    Patch(id: "bone_neck_s160", name: "AIM NECK", detail: "Riêng xương cổ +60%", symbol: "waveform.path",
-          c1: Color(hex: 0x69F0AE), c2: Color(hex: 0x00A86B), base64: d_bone_neck_s160),
+    Patch(id: "aim_v_ctrl", name: "CONTROL", group: "AIM", detail: "Không đổi gì · kiểm chứng", symbol: "circle.dashed", c1: 0x5A6577, c2: 0x2E3644, b64: d_aim_v_ctrl),
+    Patch(id: "aim_v_s200", name: "AIM DRAG", group: "AIM", detail: "Vùng hút phình +100%", symbol: "scope", c1: 0x00E5FF, c2: 0x0077FF, b64: d_aim_v_s200),
+    Patch(id: "aim_v_up40", name: "AIM HEAD", group: "AIM", detail: "Dời điểm hút lên 0.40 m", symbol: "arrow.up.to.line", c1: 0xFFB300, c2: 0xFF6A00, b64: d_aim_v_up40),
+    Patch(id: "bone_all_s115", name: "AIM BODY", group: "AIM", detail: "Toàn bộ 48 xương +15%", symbol: "figure.stand", c1: 0xB388FF, c2: 0x6A3DE8, b64: d_bone_all_s115),
+    Patch(id: "bone_head_s160", name: "HEAD MAX", group: "AIM", detail: "Riêng xương đầu +60%", symbol: "target", c1: 0xFF4081, c2: 0xC2185B, b64: d_bone_head_s160),
+    Patch(id: "bone_neck_s160", name: "AIM NECK", group: "AIM", detail: "Riêng xương cổ +60%", symbol: "waveform.path", c1: 0x69F0AE, c2: 0x00A86B, b64: d_bone_neck_s160),
 ]
 
 struct LogLine: Identifiable {
@@ -479,7 +484,7 @@ struct LogLine: Identifiable {
     var color: Color {
         switch kind {
         case .info: return Color(hex: 0x8FA3BF)
-        case .ok: return Color(hex: 0x4BE3A2)
+        case .ok: return Color(hex: 0x3DDC97)
         case .warn: return Color(hex: 0xFFC857)
         case .err: return Color(hex: 0xFF6B6B)
         }
@@ -494,328 +499,713 @@ struct LogLine: Identifiable {
     }
 }
 
-@MainActor
-final class Engine: ObservableObject {
-    @Published var selected: String? = nil
-    @Published var applied: String? = nil
-    @Published var busy = false
-    @Published var stage: String = ""
-    @Published var log: [LogLine] = []
+struct FileEntry: Identifiable {
+    var id: String { path }
+    let name: String
+    let path: String
+    let isDir: Bool
+    let size: Int
+}
 
-    private var containerPath: String?
+final class Engine: ObservableObject {
+    @Published var log: [LogLine] = []
+    @Published var container: String?
+    @Published var applied: String?
+    @Published var busy = false
+    @Published var stage = ""
+    @Published var device: [(String, String)] = []
+    @Published var hotd0gOK = false
+
     private var docs: URL { FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0] }
-    private var backup: URL { docs.appendingPathComponent("assetindexer.orig") }
+    private var backupURL: URL { docs.appendingPathComponent("assetindexer.orig") }
 
     func write(_ text: String, _ kind: LogLine.Kind = .info) {
-        withAnimation(.easeOut(duration: 0.18)) { log.insert(LogLine(text: text, kind: kind), at: 0) }
-        if log.count > 120 { log.removeLast() }
+        log.insert(LogLine(text: text, kind: kind), at: 0)
+        if log.count > 80 { log.removeLast() }
     }
 
-    private func haptic(_ style: UIImpactFeedbackGenerator.FeedbackStyle) {
-        UIImpactFeedbackGenerator(style: style).impactOccurred()
-    }
+    // MARK: - boot / discovery
 
-    func findContainer() -> String? {
-        if let c = containerPath { return c }
-        let root = "/private/var/mobile/Containers/Data/Application"
-        let g = hd_grant(root)
-        let ok = (g?["ok"] as? Bool) ?? false
-        write("grant(root) → \(ok ? "OK" : "FAIL")", ok ? .ok : .err)
-        guard let list = hd_list(root)?["entries"] as? [[String: Any]] else {
-            write("không đọc được danh sách container", .err); return nil
-        }
-        for e in list {
-            guard let name = e["name"] as? String else { continue }
-            let meta = root + "/" + name + "/.com.apple.mobile_container_manager.metadata.plist"
-            guard let rd = hd_read(meta, 0, 8192)?["data"] as? Data,
-                  let dict = try? PropertyListSerialization.propertyList(from: rd, format: nil) as? [String: Any],
-                  (dict["MCMMetadataIdentifier"] as? String) == kBundle
-            else { continue }
-            containerPath = root + "/" + name
-            return containerPath
-        }
-        return nil
-    }
-
-    func apply(_ patch: Patch) {
+    func boot() {
         guard !busy else { return }
-        busy = true; stage = "kết nối"
-        haptic(.medium)
-        DispatchQueue.global(qos: .userInitiated).async { [weak self] in
-            guard let self else { return }
-            Task { @MainActor in self.runApply(patch) }
-        }
-    }
-
-    private func runApply(_ patch: Patch) {
-        write("patch: \(patch.name)", .info)
-        _ = hd_connect()
-        guard let root = findContainer() else {
-            write("không thấy container \(kBundle)", .err)
-            busy = false; stage = ""; return
-        }
-        let g = hd_grant(root)
-        let ok = (g?["ok"] as? Bool) ?? false
-        write("grant(container) → \(ok ? "OK" : "FAIL")", ok ? .ok : .err)
-
-        let target = root + "/" + kTargetRel
-        let fm = FileManager.default
-        if !fm.fileExists(atPath: backup.path) {
-            if let orig = try? Data(contentsOf: URL(fileURLWithPath: target)) {
-                try? orig.write(to: backup)
-                write("đã sao lưu bundle gốc (\(orig.count) B)", .ok)
-            } else {
-                write("không đọc được bundle gốc để sao lưu", .warn)
+        busy = true; stage = "boot"
+        let idfv = UIDevice.current.identifierForVendor?.uuidString ?? "-"
+        DispatchQueue.global(qos: .userInitiated).async {
+            let conn = hd_connect()
+            let ident = hd_identity()
+            let ok = (conn?["ok"] as? Bool) ?? false
+            let dev: [(String, String)] = [
+                ("model", (ident?["machine"] as? String) ?? "-"),
+                ("ios", (ident?["os"] as? String) ?? "-"),
+                ("build", (ident?["build"] as? String) ?? "-"),
+                ("uid", String(describing: ident?["uid"] ?? "-")),
+                ("pid", String(describing: ident?["pid"] ?? "-")),
+                ("idfv", idfv),
+            ]
+            DispatchQueue.main.async {
+                self.hotd0gOK = ok
+                self.device = dev
+                self.write("hd_connect → \(ok ? "OK" : "FAIL")", ok ? .ok : .err)
+                self.busy = false; self.stage = ""
+                self.findContainer(force: true)
             }
         }
-        stage = "đang ghi"
-        do {
-            try patch.data.write(to: URL(fileURLWithPath: target), options: .atomic)
-            applied = patch.id
-            write("đã ghi \(patch.data.count) B vào container", .ok)
-            write("tắt hẳn FF rồi mở lại, vào Training", .warn)
-            haptic(.heavy)
-        } catch {
-            write("ghi lỗi: \(error.localizedDescription)", .err)
+    }
+
+    func findContainer(force: Bool = false) {
+        if !force, let c = UserDefaults.standard.string(forKey: kCacheKey),
+           FileManager.default.fileExists(atPath: c + "/Documents/contentcache") {
+            container = c
+            write("container (cache) → \(c)", .ok)
+            return
         }
-        busy = false; stage = ""
+        busy = true; stage = "quét container"
+        let root = "/private/var/mobile/Containers/Data/Application"
+        DispatchQueue.global(qos: .userInitiated).async {
+            let g = hd_grant(root)
+            let granted = (g?["ok"] as? Bool) ?? false
+            DispatchQueue.main.async {
+                self.write("grant(root) → \(granted ? "OK" : "FAIL")", granted ? .ok : .err)
+            }
+            var found: String?
+            if let entries = hd_list(root)?["entries"] as? [[String: Any]] {
+                for e in entries {
+                    guard let name = e["name"] as? String else { continue }
+                    let p = root + "/" + name
+                    _ = hd_grant(p)
+                    let probe = p + "/Documents/contentcache/Compulsory/ios/versioninfo"
+                    if let st = hd_status(probe)?["ok"] as? Bool, st {
+                        found = p
+                        break
+                    }
+                }
+            }
+            DispatchQueue.main.async {
+                if let f = found {
+                    self.container = f
+                    UserDefaults.standard.set(f, forKey: kCacheKey)
+                    self.write("khớp \(kBundle) → \(f.split(separator: "/").last ?? "")", .ok)
+                    _ = hd_grant(f)
+                    self.readVersion()
+                } else {
+                    self.write("không tìm thấy container \(kBundle)", .err)
+                }
+                self.busy = false; self.stage = ""
+            }
+        }
+    }
+
+    private func readVersion() {
+        guard let c = container else { return }
+        let p = c + "/Documents/contentcache/Compulsory/ios/versioninfo"
+        if let d = hd_read(p, 0, 128)?["data"] as? Data,
+           let s = String(data: d, encoding: .utf8) {
+            write("content version: \(s.trimmingCharacters(in: .whitespacesAndNewlines))", .ok)
+        }
+    }
+
+    // MARK: - patch
+
+    func apply(_ patch: Patch) {
+        guard !busy, let root = container else { return }
+        busy = true; stage = "ghi patch"
+        DispatchQueue.global(qos: .userInitiated).async {
+            _ = hd_grant(root)
+            let target = root + "/" + kTargetRel
+            let fm = FileManager.default
+            if !fm.fileExists(atPath: self.backupURL.path),
+               let orig = try? Data(contentsOf: URL(fileURLWithPath: target)) {
+                try? orig.write(to: self.backupURL)
+                DispatchQueue.main.async { self.write("sao lưu gốc \(orig.count) B", .ok) }
+            }
+            do {
+                try patch.data.write(to: URL(fileURLWithPath: target), options: .atomic)
+                DispatchQueue.main.async {
+                    self.applied = patch.id
+                    self.write("ghi \(patch.name) · \(patch.data.count) B", .ok)
+                    self.write("tắt hẳn FF rồi mở lại · Training", .warn)
+                    UINotificationFeedbackGenerator().notificationOccurred(.success)
+                    self.busy = false; self.stage = ""
+                }
+            } catch {
+                DispatchQueue.main.async {
+                    self.write("ghi lỗi: \(error.localizedDescription)", .err)
+                    UINotificationFeedbackGenerator().notificationOccurred(.error)
+                    self.busy = false; self.stage = ""
+                }
+            }
+        }
     }
 
     func restore() {
-        guard !busy else { return }
+        guard !busy, let root = container else { return }
         busy = true; stage = "khôi phục"
-        haptic(.medium)
-        _ = hd_connect()
-        guard let root = findContainer() else { busy = false; stage = ""; return }
-        _ = hd_grant(root)
-        let target = root + "/" + kTargetRel
-        do {
-            let orig = try Data(contentsOf: backup)
-            try orig.write(to: URL(fileURLWithPath: target), options: .atomic)
-            write("đã khôi phục bundle gốc (\(orig.count) B)", .ok)
-            applied = nil
-            haptic(.heavy)
-        } catch {
-            write("khôi phục lỗi: \(error.localizedDescription)", .err)
+        DispatchQueue.global(qos: .userInitiated).async {
+            _ = hd_grant(root)
+            do {
+                let orig = try Data(contentsOf: self.backupURL)
+                try orig.write(to: URL(fileURLWithPath: root + "/" + kTargetRel), options: .atomic)
+                DispatchQueue.main.async {
+                    self.applied = nil
+                    self.write("khôi phục gốc \(orig.count) B", .ok)
+                    self.busy = false; self.stage = ""
+                }
+            } catch {
+                DispatchQueue.main.async {
+                    self.write("khôi phục lỗi: \(error.localizedDescription)", .err)
+                    self.busy = false; self.stage = ""
+                }
+            }
         }
-        busy = false; stage = ""
+    }
+
+    // MARK: - browser
+
+    func list(_ path: String) -> [FileEntry] {
+        _ = hd_grant(path)
+        guard let entries = hd_list(path)?["entries"] as? [[String: Any]] else { return [] }
+        return entries.compactMap { e in
+            guard let name = e["name"] as? String else { return nil }
+            let isDir = (e["isDirectory"] as? Bool) ?? false
+            let size = (e["size"] as? NSNumber)?.intValue ?? 0
+            return FileEntry(name: name, path: path + "/" + name, isDir: isDir, size: size)
+        }
+        .sorted { ($0.isDir ? 0 : 1, $0.name) < ($1.isDir ? 0 : 1, $1.name) }
+    }
+
+    func importFile(_ url: URL, into dir: String) -> Bool {
+        _ = hd_grant(dir)
+        let dst = URL(fileURLWithPath: dir).appendingPathComponent(url.lastPathComponent)
+        do {
+            let data = try Data(contentsOf: url)
+            try data.write(to: dst, options: .atomic)
+            write("import \(url.lastPathComponent) · \(data.count) B", .ok)
+            return true
+        } catch {
+            write("import lỗi: \(error.localizedDescription)", .err)
+            return false
+        }
+    }
+
+    func delete(_ entry: FileEntry) {
+        _ = hd_grant(entry.path)
+        do {
+            try FileManager.default.removeItem(atPath: entry.path)
+            write("xoá \(entry.name)", .warn)
+        } catch {
+            write("xoá lỗi: \(error.localizedDescription)", .err)
+        }
+    }
+
+    func exportLog() -> URL? {
+        let body = log.reversed().map { "\($0.mark) \($0.text)" }.joined(separator: "\n")
+        let url = docs.appendingPathComponent("phantom-log.txt")
+        do {
+            try body.write(to: url, atomically: true, encoding: .utf8)
+            write("xuất log → phantom-log.txt", .ok)
+            return url
+        } catch {
+            write("xuất log lỗi", .err)
+            return nil
+        }
     }
 }
 
-struct ContentView: View {
-    @StateObject private var engine = Engine()
-    @State private var glow = false
+// MARK: - shell
+
+struct RootView: View {
+    @StateObject var engine = Engine()
+    @State private var tab = 0
 
     var body: some View {
         ZStack {
-            background
-            ScrollView(showsIndicators: false) {
-                VStack(spacing: 18) {
-                    header
-                    patchList
-                    actions
-                    console
+            Backdrop()
+            VStack(spacing: 0) {
+                TopBar(engine: engine)
+                TabView(selection: $tab) {
+                    DashboardView(engine: engine).tag(0)
+                    PatchesView(engine: engine).tag(1)
+                    BrowserView(engine: engine).tag(2)
+                    LogView(engine: engine).tag(3)
                 }
-                .padding(.horizontal, 18)
-                .padding(.top, 12)
-                .padding(.bottom, 34)
+                .tabViewStyle(.page(indexDisplayMode: .never))
+                BottomBar(tab: $tab)
             }
         }
         .preferredColorScheme(.dark)
+        .onAppear { engine.boot() }
     }
+}
 
-    private var background: some View {
+struct Backdrop: View {
+    var body: some View {
         ZStack {
-            Color(hex: 0x05070C).ignoresSafeArea()
-            RadialGradient(colors: [Color(hex: 0x123A5C).opacity(0.55), .clear],
-                           center: .topLeading, startRadius: 10, endRadius: 520)
+            Color(hex: 0x070A10).ignoresSafeArea()
+            LinearGradient(colors: [Color(hex: 0x0B1622), Color(hex: 0x070A10)], startPoint: .top, endPoint: .bottom)
                 .ignoresSafeArea()
-            RadialGradient(colors: [Color(hex: 0x3A0E4C).opacity(0.5), .clear],
-                           center: .bottomTrailing, startRadius: 10, endRadius: 620)
-                .ignoresSafeArea()
+            GeometryReader { geo in
+                Circle()
+                    .fill(RadialGradient(colors: [Color(hex: 0x0E4C63).opacity(0.55), .clear], center: .center, startRadius: 10, endRadius: 320))
+                    .frame(width: 640, height: 640)
+                    .position(x: 0, y: 0)
+                Circle()
+                    .fill(RadialGradient(colors: [Color(hex: 0x2A1050).opacity(0.45), .clear], center: .center, startRadius: 10, endRadius: 300))
+                    .frame(width: 560, height: 560)
+                    .position(x: geo.size.width, y: geo.size.height)
+            }
+            .ignoresSafeArea()
+        }
+    }
+}
+
+struct TopBar: View {
+    @ObservedObject var engine: Engine
+    var body: some View {
+        HStack(alignment: .center, spacing: 12) {
+            ZStack {
+                RoundedRectangle(cornerRadius: 11, style: .continuous)
+                    .fill(LinearGradient(colors: [Color(hex: 0x00E5FF), Color(hex: 0x2A6BFF)], startPoint: .topLeading, endPoint: .bottomTrailing))
+                    .frame(width: 38, height: 38)
+                Image(systemName: "scope").font(.system(size: 18, weight: .heavy)).foregroundColor(.black.opacity(0.85))
+            }
+            VStack(alignment: .leading, spacing: 1) {
+                Text("PHANTOM AIM").font(.system(size: 17, weight: .heavy, design: .rounded)).tracking(2.4)
+                Text("FF VN · patch studio").font(.system(size: 10, weight: .semibold, design: .monospaced)).foregroundColor(Color(hex: 0x7A8DA8))
+            }
+            Spacer()
+            StatusDot(ok: engine.hotd0gOK)
+        }
+        .padding(.horizontal, 16)
+        .padding(.top, 6)
+        .padding(.bottom, 10)
+        .background(Color(hex: 0x070A10).opacity(0.72))
+        .overlay(Rectangle().fill(Color.white.opacity(0.05)).frame(height: 1), alignment: .bottom)
+    }
+}
+
+struct StatusDot: View {
+    let ok: Bool
+    var body: some View {
+        HStack(spacing: 6) {
+            Circle().fill(ok ? Color(hex: 0x3DDC97) : Color(hex: 0xFF6B6B)).frame(width: 7, height: 7)
+            Text(ok ? "ONLINE" : "OFFLINE")
+                .font(.system(size: 9, weight: .black, design: .monospaced)).tracking(1.2)
+                .foregroundColor(ok ? Color(hex: 0x3DDC97) : Color(hex: 0xFF6B6B))
+        }
+        .padding(.horizontal, 9).padding(.vertical, 5)
+        .background(Color.white.opacity(0.04), in: Capsule())
+        .overlay(Capsule().stroke(Color.white.opacity(0.08), lineWidth: 1))
+    }
+}
+
+struct BottomBar: View {
+    @Binding var tab: Int
+    private let items = [("square.grid.2x2", "TỔNG"), ("bolt.horizontal", "PATCH"), ("folder", "TỆP"), ("terminal", "LOG")]
+    var body: some View {
+        HStack(spacing: 0) {
+            ForEach(0..<items.count, id: \.self) { i in
+                Button {
+                    UISelectionFeedbackGenerator().selectionChanged()
+                    tab = i
+                } label: {
+                    VStack(spacing: 4) {
+                        Image(systemName: items[i].0).font(.system(size: 17, weight: .semibold))
+                        Text(items[i].1).font(.system(size: 9, weight: .bold, design: .monospaced)).tracking(1)
+                    }
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 9)
+                    .foregroundColor(tab == i ? Color(hex: 0x00E5FF) : Color(hex: 0x62748C))
+                }
+            }
+        }
+        .background(Color(hex: 0x05080D).opacity(0.92))
+        .overlay(Rectangle().fill(Color.white.opacity(0.06)).frame(height: 1), alignment: .top)
+    }
+}
+
+// MARK: - dashboard
+
+struct DashboardView: View {
+    @ObservedObject var engine: Engine
+    var body: some View {
+        ScrollView(showsIndicators: false) {
+            VStack(spacing: 14) {
+                statGrid
+                containerCard
+                stateCard
+                creditsCard
+            }
+            .padding(.horizontal, 16)
+            .padding(.vertical, 14)
         }
     }
 
-    private var header: some View {
+    private var statGrid: some View {
         VStack(spacing: 10) {
             HStack(spacing: 10) {
-                ZStack {
-                    Circle().fill(AngularGradient(colors: [Color(hex: 0x00E5FF), Color(hex: 0x6A3DE8), Color(hex: 0xFF4081), Color(hex: 0x00E5FF)], center: .center))
-                        .frame(width: 46, height: 46)
-                        .blur(radius: glow ? 16 : 10)
-                    Circle().stroke(Color.white.opacity(0.18), lineWidth: 1).frame(width: 46, height: 46)
-                    Image(systemName: "scope").font(.system(size: 21, weight: .bold))
-                        .foregroundStyle(.white)
-                }
-                VStack(alignment: .leading, spacing: 2) {
-                    Text("PHANTOM AIM")
-                        .font(.system(size: 26, weight: .black, design: .rounded))
-                        .tracking(3)
-                        .foregroundStyle(LinearGradient(colors: [.white, Color(hex: 0x9FD8FF)], startPoint: .top, endPoint: .bottom))
-                    Text("FF VN 1.135.3 · sandbox hotd0g")
-                        .font(.system(size: 11, weight: .semibold, design: .monospaced))
-                        .foregroundStyle(Color(hex: 0x7C93B5))
-                }
-                Spacer()
+                StatTile(label: "MODEL", value: engine.device.first(where: { $0.0 == "model" })?.1 ?? "—")
+                StatTile(label: "iOS BUILD", value: engine.device.first(where: { $0.0 == "build" })?.1 ?? "—")
             }
-            HStack(spacing: 8) {
-                Chip(text: engine.applied == nil ? "CHƯA ÁP DỤNG" : "ĐANG DÙNG", on: engine.applied != nil)
-                Chip(text: "1 GÓI / LẦN", on: false)
-                Spacer()
+            HStack(spacing: 10) {
+                StatTile(label: "SANDBOX", value: engine.hotd0gOK ? "GRANTED" : "DENIED", accent: engine.hotd0gOK ? Color(hex: 0x3DDC97) : Color(hex: 0xFF6B6B))
+                StatTile(label: "PATCH LIVE", value: patches.first(where: { $0.id == engine.applied })?.name ?? "NONE", accent: Color(hex: 0x00E5FF))
             }
-        }
-        .padding(.top, 6)
-        .onAppear {
-            withAnimation(.easeInOut(duration: 2.4).repeatForever(autoreverses: true)) { glow = true }
         }
     }
 
-    private var patchList: some View {
-        VStack(spacing: 12) {
-            ForEach(patches) { p in
-                PatchCard(patch: p,
-                          selected: engine.selected == p.id,
-                          applied: engine.applied == p.id)
-                    .onTapGesture {
-                        UIImpactFeedbackGenerator(style: .light).impactOccurred()
-                        withAnimation(.spring(response: 0.35, dampingFraction: 0.72)) {
-                            engine.selected = p.id
-                        }
+    private var containerCard: some View {
+        Card {
+            VStack(alignment: .leading, spacing: 8) {
+                SectionLabel("CONTAINER")
+                Text(engine.container ?? "chưa resolve")
+                    .font(.system(size: 11, design: .monospaced))
+                    .foregroundColor(engine.container == nil ? Color(hex: 0xFF6B6B) : Color(hex: 0xC7D6E8))
+                    .lineLimit(3)
+                HStack(spacing: 8) {
+                    SmallButton(title: "QUÉT LẠI", icon: "arrow.clockwise") { engine.findContainer(force: true) }
+                    SmallButton(title: "XOÁ CACHE", icon: "trash") {
+                        UserDefaults.standard.removeObject(forKey: kCacheKey)
+                        engine.write("xoá cache container", .warn)
                     }
+                }
             }
         }
     }
 
-    private var actions: some View {
-        VStack(spacing: 10) {
-            Button {
-                if let id = engine.selected, let p = patches.first(where: { $0.id == id }) {
-                    engine.apply(p)
+    private var stateCard: some View {
+        Card {
+            VStack(alignment: .leading, spacing: 10) {
+                SectionLabel("THIẾT BỊ")
+                ForEach(engine.device, id: \.0) { pair in
+                    HStack {
+                        Text(pair.0.uppercased())
+                            .font(.system(size: 10, weight: .bold, design: .monospaced)).tracking(1)
+                            .foregroundColor(Color(hex: 0x62748C))
+                        Spacer()
+                        Text(pair.1)
+                            .font(.system(size: 11, design: .monospaced))
+                            .foregroundColor(Color(hex: 0xC7D6E8))
+                            .lineLimit(1)
+                    }
                 }
+            }
+        }
+    }
+
+    private var creditsCard: some View {
+        Card {
+            VStack(alignment: .leading, spacing: 6) {
+                SectionLabel("VỀ APP")
+                Text("Sandbox escape: lostfnm/hotd0g (GPLv3).")
+                    .font(.system(size: 11, design: .monospaced)).foregroundColor(Color(hex: 0x8FA3BF))
+                Text("Bundle patch: assetindexer (UMA skeleton).")
+                    .font(.system(size: 11, design: .monospaced)).foregroundColor(Color(hex: 0x8FA3BF))
+                Text("iOS 15.0 – 27.3 RC · no jailbreak.")
+                    .font(.system(size: 11, design: .monospaced)).foregroundColor(Color(hex: 0x3DDC97))
+            }
+        }
+    }
+}
+
+// MARK: - patches
+
+struct PatchesView: View {
+    @ObservedObject var engine: Engine
+    @State private var selected: String?
+
+    var body: some View {
+        ScrollView(showsIndicators: false) {
+            LazyVStack(spacing: 10) {
+                SectionLabel("AIM · ASSET BUNDLE").padding(.top, 6)
+                ForEach(patches) { p in
+                    PatchRow(patch: p, selected: selected == p.id, live: engine.applied == p.id)
+                        .onTapGesture {
+                            UISelectionFeedbackGenerator().selectionChanged()
+                            selected = p.id
+                        }
+                }
+                actionBar
+            }
+            .padding(.horizontal, 16)
+            .padding(.vertical, 14)
+        }
+    }
+
+    private var actionBar: some View {
+        VStack(spacing: 9) {
+            Button {
+                guard let id = selected, let p = patches.first(where: { $0.id == id }) else { return }
+                engine.apply(p)
             } label: {
-                HStack(spacing: 10) {
+                HStack(spacing: 9) {
                     if engine.busy {
-                        ProgressView().tint(.black)
-                        Text(engine.stage.uppercased()).font(.system(size: 14, weight: .heavy, design: .rounded)).tracking(2)
+                        ProgressView().progressViewStyle(.circular).tint(.black)
+                        Text(engine.stage.uppercased())
                     } else {
                         Image(systemName: "bolt.fill")
-                        Text("ÁP DỤNG PATCH").font(.system(size: 15, weight: .heavy, design: .rounded)).tracking(2)
+                        Text("ÁP DỤNG PATCH")
                     }
                 }
-                .frame(maxWidth: .infinity).padding(.vertical, 16)
-                .background(LinearGradient(colors: [Color(hex: 0x00E5FF), Color(hex: 0x0077FF)], startPoint: .leading, endPoint: .trailing))
-                .foregroundStyle(Color(hex: 0x03121C))
-                .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
-                .shadow(color: Color(hex: 0x00E5FF).opacity(engine.selected == nil ? 0 : 0.45), radius: 18, y: 6)
+                .font(.system(size: 13, weight: .black, design: .monospaced)).tracking(1.6)
+                .frame(maxWidth: .infinity).padding(.vertical, 15)
+                .background(LinearGradient(colors: [Color(hex: 0x00E5FF), Color(hex: 0x1E6BFF)], startPoint: .leading, endPoint: .trailing))
+                .foregroundColor(Color(hex: 0x04121A))
+                .clipShape(RoundedRectangle(cornerRadius: 13, style: .continuous))
             }
-            .disabled(engine.selected == nil || engine.busy)
-            .opacity(engine.selected == nil ? 0.4 : 1)
+            .disabled(selected == nil || engine.busy)
+            .opacity(selected == nil ? 0.35 : 1)
 
-            Button(role: .destructive) {
+            Button {
                 engine.restore()
             } label: {
                 HStack(spacing: 8) {
                     Image(systemName: "arrow.uturn.backward")
-                    Text("KHÔI PHỤC GỐC").font(.system(size: 13, weight: .bold, design: .rounded)).tracking(1.5)
+                    Text("KHÔI PHỤC BUNDLE GỐC")
                 }
-                .frame(maxWidth: .infinity).padding(.vertical, 13)
-                .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
-                .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).stroke(Color(hex: 0xFF6B6B).opacity(0.5), lineWidth: 1))
-                .foregroundStyle(Color(hex: 0xFF8A8A))
+                .font(.system(size: 11, weight: .bold, design: .monospaced)).tracking(1.2)
+                .frame(maxWidth: .infinity).padding(.vertical, 12)
+                .foregroundColor(Color(hex: 0xFF8A8A))
+                .background(Color.white.opacity(0.04), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).stroke(Color(hex: 0xFF6B6B).opacity(0.45), lineWidth: 1))
             }
             .disabled(engine.busy)
         }
-    }
-
-    private var console: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            HStack {
-                Text("NHẬT KÝ").font(.system(size: 11, weight: .bold, design: .monospaced)).tracking(2)
-                    .foregroundStyle(Color(hex: 0x7C93B5))
-                Spacer()
-                Text("\(engine.log.count)").font(.system(size: 11, design: .monospaced)).foregroundStyle(Color(hex: 0x4A5B73))
-            }
-            VStack(alignment: .leading, spacing: 6) {
-                if engine.log.isEmpty {
-                    Text("chưa có hoạt động").font(.system(size: 12, design: .monospaced)).foregroundStyle(Color(hex: 0x4A5B73))
-                }
-                ForEach(engine.log.prefix(14)) { line in
-                    HStack(alignment: .top, spacing: 6) {
-                        Text(line.mark).font(.system(size: 12, weight: .bold, design: .monospaced)).foregroundStyle(line.color)
-                        Text(line.text).font(.system(size: 12, design: .monospaced)).foregroundStyle(line.color.opacity(0.92))
-                    }
-                }
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(12)
-            .background(Color.black.opacity(0.45), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
-            .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).stroke(Color.white.opacity(0.06), lineWidth: 1))
-        }
+        .padding(.top, 6)
     }
 }
 
-struct PatchCard: View {
+struct PatchRow: View {
     let patch: Patch
     let selected: Bool
-    let applied: Bool
-
+    let live: Bool
     var body: some View {
-        HStack(spacing: 14) {
+        HStack(spacing: 12) {
             ZStack {
-                RoundedRectangle(cornerRadius: 14, style: .continuous)
-                    .fill(LinearGradient(colors: [patch.c1.opacity(0.9), patch.c2.opacity(0.9)], startPoint: .topLeading, endPoint: .bottomTrailing))
-                    .frame(width: 46, height: 46)
-                Image(systemName: patch.symbol)
-                    .font(.system(size: 19, weight: .semibold))
-                    .foregroundStyle(.white)
+                RoundedRectangle(cornerRadius: 10, style: .continuous)
+                    .fill(LinearGradient(colors: [Color(hex: patch.c1), Color(hex: patch.c2)], startPoint: .topLeading, endPoint: .bottomTrailing))
+                    .frame(width: 36, height: 36)
+                Image(systemName: patch.symbol).font(.system(size: 16, weight: .bold)).foregroundColor(.white)
             }
-            VStack(alignment: .leading, spacing: 3) {
+            VStack(alignment: .leading, spacing: 2) {
                 HStack(spacing: 6) {
-                    Text(patch.name)
-                        .font(.system(size: 15, weight: .heavy, design: .rounded)).tracking(1.6)
-                        .foregroundStyle(.white)
-                    if applied {
-                        Text("LIVE").font(.system(size: 9, weight: .black, design: .rounded))
-                            .padding(.horizontal, 6).padding(.vertical, 2)
-                            .background(Color(hex: 0x4BE3A2).opacity(0.18), in: Capsule())
-                            .foregroundStyle(Color(hex: 0x4BE3A2))
+                    Text(patch.name).font(.system(size: 13, weight: .heavy, design: .monospaced)).tracking(1.2).foregroundColor(.white)
+                    if live {
+                        Text("LIVE").font(.system(size: 8, weight: .black, design: .monospaced))
+                            .padding(.horizontal, 5).padding(.vertical, 2)
+                            .background(Color(hex: 0x3DDC97).opacity(0.16), in: Capsule())
+                            .foregroundColor(Color(hex: 0x3DDC97))
                     }
                 }
-                Text(patch.detail)
-                    .font(.system(size: 11.5, design: .monospaced))
-                    .foregroundStyle(Color(hex: 0x8FA3BF))
+                Text(patch.detail).font(.system(size: 10, design: .monospaced)).foregroundColor(Color(hex: 0x8FA3BF))
             }
             Spacer()
-            Image(systemName: selected ? "checkmark.circle.fill" : "circle")
-                .font(.system(size: 20, weight: .semibold))
-                .foregroundStyle(selected ? patch.c1 : Color.white.opacity(0.22))
+            Text(String(format: "%d KB", patch.data.count / 1024))
+                .font(.system(size: 9, design: .monospaced)).foregroundColor(Color(hex: 0x4E5F76))
+            Image(systemName: selected ? "largecircle.fill.circle" : "circle")
+                .font(.system(size: 16, weight: .semibold))
+                .foregroundColor(selected ? Color(hex: patch.c1) : Color.white.opacity(0.18))
         }
-        .padding(14)
-        .background(
-            RoundedRectangle(cornerRadius: 18, style: .continuous)
-                .fill(Color.white.opacity(selected ? 0.07 : 0.035))
-        )
+        .padding(11)
+        .background(Color.white.opacity(selected ? 0.065 : 0.03), in: RoundedRectangle(cornerRadius: 13, style: .continuous))
         .overlay(
-            RoundedRectangle(cornerRadius: 18, style: .continuous)
-                .stroke(selected
-                        ? AnyShapeStyle(LinearGradient(colors: [patch.c1, patch.c2], startPoint: .topLeading, endPoint: .bottomTrailing))
-                        : AnyShapeStyle(Color.white.opacity(0.08)),
-                        lineWidth: selected ? 1.6 : 1)
+            RoundedRectangle(cornerRadius: 13, style: .continuous)
+                .stroke(selected ? Color(hex: patch.c1).opacity(0.75) : Color.white.opacity(0.07), lineWidth: 1)
         )
-        .shadow(color: selected ? patch.c1.opacity(0.35) : .clear, radius: 14, y: 4)
-        .scaleEffect(selected ? 1.015 : 1)
-        .animation(.spring(response: 0.35, dampingFraction: 0.75), value: selected)
     }
 }
 
-struct Chip: View {
+// MARK: - browser
+
+struct BrowserView: View {
+    @ObservedObject var engine: Engine
+    @State private var path: String = ""
+    @State private var entries: [FileEntry] = []
+    @State private var showImporter = false
+    @State private var confirmDelete: FileEntry?
+
+    var body: some View {
+        VStack(spacing: 0) {
+            HStack(spacing: 8) {
+                Button {
+                    guard let c = engine.container else { return }
+                    path = (path as NSString).deletingLastPathComponent
+                    if path.count < c.count { path = c }
+                    refresh()
+                } label: {
+                    Image(systemName: "chevron.left").font(.system(size: 13, weight: .bold))
+                }
+                .foregroundColor(Color(hex: 0x00E5FF))
+                Text(path.isEmpty ? "—" : path.replacingOccurrences(of: (engine.container ?? ""), with: "…"))
+                    .font(.system(size: 10, design: .monospaced)).foregroundColor(Color(hex: 0x8FA3BF)).lineLimit(1)
+                Spacer()
+                Button { showImporter = true } label: {
+                    Image(systemName: "square.and.arrow.down").font(.system(size: 14, weight: .bold))
+                }
+                .foregroundColor(Color(hex: 0x3DDC97))
+            }
+            .padding(.horizontal, 14).padding(.vertical, 10)
+            .background(Color(hex: 0x0A1018))
+
+            List {
+                ForEach(entries) { e in
+                    Button {
+                        if e.isDir { path = e.path; refresh() }
+                        else {
+                            _ = hd_grant(e.path)
+                            if let d = hd_read(e.path, 0, 16)?["data"] as? Data {
+                                engine.write("\(e.name) · header \(d.map { String(format: "%02x", $0) }.prefix(12).joined())", .info)
+                            }
+                        }
+                    } label: {
+                        HStack(spacing: 10) {
+                            Image(systemName: e.isDir ? "folder.fill" : "doc.fill")
+                                .foregroundColor(e.isDir ? Color(hex: 0x00E5FF) : Color(hex: 0x62748C))
+                            Text(e.name).font(.system(size: 11, design: .monospaced)).foregroundColor(.white).lineLimit(1)
+                            Spacer()
+                            if !e.isDir {
+                                Text("\(e.size)").font(.system(size: 9, design: .monospaced)).foregroundColor(Color(hex: 0x4E5F76))
+                            }
+                        }
+                    }
+                    .listRowBackground(Color.white.opacity(0.03))
+                    .swipeActions {
+                        Button(role: .destructive) { confirmDelete = e } label: { Label("Xoá", systemImage: "trash") }
+                    }
+                }
+            }
+            .listStyle(.plain)
+            .onAppear { if path.isEmpty { path = engine.container ?? "" }; refresh() }
+        }
+        .fileImporter(isPresented: $showImporter, allowedContentTypes: [.data], allowsMultipleSelection: false) { result in
+            if case let .success(urls) = result, let u = urls.first {
+                let ok = u.startAccessingSecurityScopedResource()
+                _ = engine.importFile(u, into: path)
+                if ok { u.stopAccessingSecurityScopedResource() }
+                refresh()
+            }
+        }
+        .alert(item: $confirmDelete) { e in
+            Alert(title: Text("Xoá \(e.name)?"), primaryButton: .destructive(Text("Xoá")) {
+                engine.delete(e); refresh()
+            }, secondaryButton: .cancel())
+        }
+    }
+
+    private func refresh() {
+        DispatchQueue.global(qos: .userInitiated).async {
+            let list = engine.list(path)
+            DispatchQueue.main.async { entries = list }
+        }
+    }
+}
+
+extension FileEntry: Equatable {
+    static func == (a: FileEntry, b: FileEntry) -> Bool { a.path == b.path }
+}
+
+// MARK: - log
+
+struct LogView: View {
+    @ObservedObject var engine: Engine
+    @State private var shareURL: URL?
+
+    var body: some View {
+        VStack(spacing: 10) {
+            HStack {
+                SectionLabel("NHẬT KÝ HOẠT ĐỘNG")
+                Spacer()
+                Button {
+                    shareURL = engine.exportLog()
+                    if let u = shareURL { presentShare(u) }
+                } label: {
+                    Image(systemName: "square.and.arrow.up").font(.system(size: 14, weight: .bold)).foregroundColor(Color(hex: 0x00E5FF))
+                }
+            }
+            .padding(.horizontal, 16)
+
+            ScrollView(showsIndicators: false) {
+                LazyVStack(alignment: .leading, spacing: 6) {
+                    if engine.log.isEmpty {
+                        Text("chưa có hoạt động").font(.system(size: 11, design: .monospaced)).foregroundColor(Color(hex: 0x4E5F76))
+                    }
+                    ForEach(engine.log) { line in
+                        HStack(alignment: .top, spacing: 6) {
+                            Text(line.mark).font(.system(size: 10, weight: .bold, design: .monospaced)).foregroundColor(line.color)
+                            Text(line.text).font(.system(size: 10.5, design: .monospaced)).foregroundColor(line.color.opacity(0.92))
+                        }
+                    }
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.horizontal, 16)
+                .padding(.bottom, 20)
+            }
+        }
+        .padding(.top, 8)
+    }
+
+    private func presentShare(_ url: URL) {
+        guard let scene = UIApplication.shared.connectedScenes.first as? UIWindowScene,
+              let root = scene.windows.first?.rootViewController else { return }
+        let vc = UIActivityViewController(activityItems: [url], applicationActivities: nil)
+        root.present(vc, animated: true)
+    }
+}
+
+// MARK: - atoms
+
+struct Card<Content: View>: View {
+    @ViewBuilder var content: Content
+    var body: some View {
+        content
+            .padding(13)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(Color.white.opacity(0.032), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).stroke(Color.white.opacity(0.07), lineWidth: 1))
+    }
+}
+
+struct SectionLabel: View {
     let text: String
-    let on: Bool
+    init(_ t: String) { text = t }
     var body: some View {
         Text(text)
-            .font(.system(size: 9.5, weight: .black, design: .rounded)).tracking(1.4)
-            .padding(.horizontal, 9).padding(.vertical, 4)
-            .background((on ? Color(hex: 0x4BE3A2) : Color(hex: 0x8FA3BF)).opacity(0.14), in: Capsule())
-            .foregroundStyle(on ? Color(hex: 0x4BE3A2) : Color(hex: 0x8FA3BF))
+            .font(.system(size: 9.5, weight: .black, design: .monospaced)).tracking(1.8)
+            .foregroundColor(Color(hex: 0x62748C))
+    }
+}
+
+struct StatTile: View {
+    let label: String
+    let value: String
+    var accent: Color = Color(hex: 0xC7D6E8)
+    var body: some View {
+        VStack(alignment: .leading, spacing: 5) {
+            Text(label).font(.system(size: 9, weight: .bold, design: .monospaced)).tracking(1.4)
+                .foregroundColor(Color(hex: 0x62748C))
+            Text(value).font(.system(size: 13, weight: .heavy, design: .monospaced))
+                .foregroundColor(accent).lineLimit(1).minimumScaleFactor(0.6)
+        }
+        .padding(12)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(Color.white.opacity(0.035), in: RoundedRectangle(cornerRadius: 13, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: 13, style: .continuous).stroke(Color.white.opacity(0.07), lineWidth: 1))
+    }
+}
+
+struct SmallButton: View {
+    let title: String
+    let icon: String
+    let action: () -> Void
+    var body: some View {
+        Button(action: action) {
+            HStack(spacing: 5) {
+                Image(systemName: icon).font(.system(size: 10, weight: .bold))
+                Text(title).font(.system(size: 9.5, weight: .black, design: .monospaced)).tracking(1)
+            }
+            .padding(.horizontal, 10).padding(.vertical, 7)
+            .background(Color.white.opacity(0.05), in: Capsule())
+            .overlay(Capsule().stroke(Color.white.opacity(0.08), lineWidth: 1))
+            .foregroundColor(Color(hex: 0x9FB6D1))
+        }
     }
 }
