@@ -769,7 +769,7 @@ struct TopBar: View {
                 Image(systemName: "scope").font(.system(size: 18, weight: .heavy)).foregroundColor(.black.opacity(0.85))
             }
             VStack(alignment: .leading, spacing: 1) {
-                Text("PHANTOM AIM").font(.system(size: 17, weight: .heavy, design: .rounded)).kerning(2.4)
+                Text("PHANTOM AIM").font(.system(size: 17, weight: .heavy, design: .rounded)).tracking(2.4)
                 Text("FF VN · patch studio").font(.system(size: 10, weight: .semibold, design: .monospaced)).foregroundColor(Color(hex: 0x7A8DA8))
             }
             Spacer()
@@ -789,7 +789,7 @@ struct StatusDot: View {
         HStack(spacing: 6) {
             Circle().fill(ok ? Color(hex: 0x3DDC97) : Color(hex: 0xFF6B6B)).frame(width: 7, height: 7)
             Text(ok ? "ONLINE" : "OFFLINE")
-                .font(.system(size: 9, weight: .black, design: .monospaced)).kerning(1.2)
+                .font(.system(size: 9, weight: .black, design: .monospaced)).tracking(1.2)
                 .foregroundColor(ok ? Color(hex: 0x3DDC97) : Color(hex: 0xFF6B6B))
         }
         .padding(.horizontal, 9).padding(.vertical, 5)
@@ -810,7 +810,7 @@ struct BottomBar: View {
                 } label: {
                     VStack(spacing: 4) {
                         Image(systemName: items[i].0).font(.system(size: 17, weight: .semibold))
-                        Text(items[i].1).font(.system(size: 9, weight: .bold, design: .monospaced)).kerning(1)
+                        Text(items[i].1).font(.system(size: 9, weight: .bold, design: .monospaced)).tracking(1)
                     }
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, 9)
@@ -879,7 +879,7 @@ struct DashboardView: View {
                 ForEach(engine.device, id: \.0) { pair in
                     HStack {
                         Text(pair.0.uppercased())
-                            .font(.system(size: 10, weight: .bold, design: .monospaced)).kerning(1)
+                            .font(.system(size: 10, weight: .bold, design: .monospaced)).tracking(1)
                             .foregroundColor(Color(hex: 0x62748C))
                         Spacer()
                         Text(pair.1)
@@ -946,7 +946,7 @@ struct PatchesView: View {
                         Text("ÁP DỤNG PATCH")
                     }
                 }
-                .font(.system(size: 13, weight: .black, design: .monospaced)).kerning(1.6)
+                .font(.system(size: 13, weight: .black, design: .monospaced)).tracking(1.6)
                 .frame(maxWidth: .infinity).padding(.vertical, 15)
                 .background(LinearGradient(colors: [Color(hex: 0x00E5FF), Color(hex: 0x1E6BFF)], startPoint: .leading, endPoint: .trailing))
                 .foregroundColor(Color(hex: 0x04121A))
@@ -962,7 +962,7 @@ struct PatchesView: View {
                     Image(systemName: "arrow.uturn.backward")
                     Text("KHÔI PHỤC BUNDLE GỐC")
                 }
-                .font(.system(size: 11, weight: .bold, design: .monospaced)).kerning(1.2)
+                .font(.system(size: 11, weight: .bold, design: .monospaced)).tracking(1.2)
                 .frame(maxWidth: .infinity).padding(.vertical, 12)
                 .foregroundColor(Color(hex: 0xFF8A8A))
                 .background(Color.white.opacity(0.04), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
@@ -988,7 +988,7 @@ struct PatchRow: View {
             }
             VStack(alignment: .leading, spacing: 2) {
                 HStack(spacing: 6) {
-                    Text(patch.name).font(.system(size: 13, weight: .heavy, design: .monospaced)).kerning(1.2).foregroundColor(.white)
+                    Text(patch.name).font(.system(size: 13, weight: .heavy, design: .monospaced)).tracking(1.2).foregroundColor(.white)
                     if live {
                         Text("LIVE").font(.system(size: 8, weight: .black, design: .monospaced))
                             .padding(.horizontal, 5).padding(.vertical, 2)
@@ -1169,7 +1169,7 @@ struct SectionLabel: View {
     init(_ t: String) { text = t }
     var body: some View {
         Text(text)
-            .font(.system(size: 9.5, weight: .black, design: .monospaced)).kerning(1.8)
+            .font(.system(size: 9.5, weight: .black, design: .monospaced)).tracking(1.8)
             .foregroundColor(Color(hex: 0x62748C))
     }
 }
@@ -1180,7 +1180,7 @@ struct StatTile: View {
     var accent: Color = Color(hex: 0xC7D6E8)
     var body: some View {
         VStack(alignment: .leading, spacing: 5) {
-            Text(label).font(.system(size: 9, weight: .bold, design: .monospaced)).kerning(1.4)
+            Text(label).font(.system(size: 9, weight: .bold, design: .monospaced)).tracking(1.4)
                 .foregroundColor(Color(hex: 0x62748C))
             Text(value).font(.system(size: 13, weight: .heavy, design: .monospaced))
                 .foregroundColor(accent).lineLimit(1).minimumScaleFactor(0.6)
@@ -1200,7 +1200,7 @@ struct SmallButton: View {
         Button(action: action) {
             HStack(spacing: 5) {
                 Image(systemName: icon).font(.system(size: 10, weight: .bold))
-                Text(title).font(.system(size: 9.5, weight: .black, design: .monospaced)).kerning(1)
+                Text(title).font(.system(size: 9.5, weight: .black, design: .monospaced)).tracking(1)
             }
             .padding(.horizontal, 10).padding(.vertical, 7)
             .background(Color.white.opacity(0.05), in: Capsule())
