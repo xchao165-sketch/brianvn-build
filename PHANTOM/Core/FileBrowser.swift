@@ -97,7 +97,7 @@ enum FileBrowser {
                 }
                 try fm.removeItem(atPath: dest)
             }
-            try fm.copyItem(at: url, to: dest)
+            try fm.copyItem(at: url, to: URL(fileURLWithPath: dest))
             return dest
         } catch {
             throw FileBrowserError.importFailed(error.localizedDescription)
