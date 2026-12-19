@@ -515,6 +515,7 @@ final class Engine: ObservableObject {
     @Published var stage = ""
     @Published var device: [(String, String)] = []
     @Published var hotd0gOK = false
+    @Published var diag: [LogLine] = []
 
     private var docs: URL { FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0] }
     private var backupURL: URL { docs.appendingPathComponent("assetindexer.orig") }
@@ -525,6 +526,31 @@ final class Engine: ObservableObject {
     }
 
     // MARK: - boot / discovery
+
+    func rawLine(_ label: String, _ d: [AnyHashable: Any]?) -> LogLine {
+        let text = d.map { String(describing: ) } ?? "nil"
+        return LogLine(text: label + " → " + String(text.prefix(420)), kind: .info)
+    }
+
+    func runDiagnostics() {
+        guard !busy else { return }
+        busy = true; stage = "diagnostics"
+        let root = "/private/var/mobile/Containers/Data/Application"
+        DispatchQueue.global(qos: .userInitiated).async {
+            var out: [LogLine] = []
+            out.append(self.rawLine("hd_identity", hd_identity()))
+            out.append(self.rawLine("hd_connect", hd_connect()))
+            out.append(self.rawLine("hd_grant(root)", hd_grant(root)))
+            out.append(self.rawLine("hd_list(root)", hd_list(root)))
+            out.append(self.rawLine("hd_photos_grant(root)", hd_photos_grant(root)))
+            out.append(self.rawLine("hd_fid_grant(root)", hd_fid_grant(root)))
+            DispatchQueue.main.async {
+                self.diag = out
+                self.write("chẩn đoán xong · \(out.count) bước", .ok)
+                self.busy = false; self.stage = ""
+            }
+        }
+    }
 
     func boot() {
         guard !busy else { return }
@@ -545,7 +571,8 @@ final class Engine: ObservableObject {
             DispatchQueue.main.async {
                 self.hotd0gOK = ok
                 self.device = dev
-                self.write("hd_connect → \(ok ? "OK" : "FAIL")", ok ? .ok : .err)
+                let errText = (conn?["error"] as? String) ?? ""
+                self.write("hd_connect → \(ok ? "OK" : "FAIL") \(errText)", ok ? .ok : .err)
                 self.busy = false; self.stage = ""
                 self.findContainer(force: true)
             }
@@ -662,6 +689,7 @@ final class Engine: ObservableObject {
     // MARK: - browser
 
     func list(_ path: String) -> [FileEntry] {
+        if path.isEmpty { return [] }
         _ = hd_grant(path)
         guard let entries = hd_list(path)?["entries"] as? [[String: Any]] else { return [] }
         return entries.compactMap { e in
@@ -726,7 +754,8 @@ struct ContentView: View {
                     DashboardView(engine: engine).tag(0)
                     PatchesView(engine: engine).tag(1)
                     BrowserView(engine: engine).tag(2)
-                    LogView(engine: engine).tag(3)
+                    DiagnosticsView(engine: engine).tag(3)
+                    LogView(engine: engine).tag(4)
                 }
                 .tabViewStyle(.page(indexDisplayMode: .never))
                 BottomBar(tab: $tab)
@@ -800,7 +829,7 @@ struct StatusDot: View {
 
 struct BottomBar: View {
     @Binding var tab: Int
-    private let items = [("square.grid.2x2", "TỔNG"), ("bolt.horizontal", "PATCH"), ("folder", "TỆP"), ("terminal", "LOG")]
+    private let items = [("square.grid.2x2", "TỔNG"), ("bolt.horizontal", "PATCH"), ("folder", "TỆP"), ("stethoscope", "CHẨN ĐOÁN"), ("terminal", "LOG")]
     var body: some View {
         HStack(spacing: 0) {
             ForEach(0..<items.count, id: \.self) { i in
@@ -1148,6 +1177,40 @@ struct LogView: View {
               let root = scene.windows.first?.rootViewController else { return }
         let vc = UIActivityViewController(activityItems: [url], applicationActivities: nil)
         root.present(vc, animated: true)
+    }
+}
+
+// MARK: - diagnostics
+
+struct DiagnosticsView: View {
+    @ObservedObject var engine: Engine
+    var body: some View {
+        VStack(spacing: 10) {
+            HStack {
+                SectionLabel("CHẨN ĐOÁN SANDBOX")
+                Spacer()
+                SmallButton(title: "CHẠY", icon: "play.fill") { engine.runDiagnostics() }
+            }
+            .padding(.horizontal, 16)
+
+            ScrollView(showsIndicators: false) {
+                LazyVStack(alignment: .leading, spacing: 8) {
+                    if engine.diag.isEmpty {
+                        Text("chưa chạy chẩn đoán").font(.system(size: 11, design: .monospaced)).foregroundColor(Color(hex: 0x4E5F76))
+                    }
+                    ForEach(engine.diag) { line in
+                        Text(line.text)
+                            .font(.system(size: 10, design: .monospaced))
+                            .foregroundColor(Color(hex: 0x9FB6D1))
+                            .textSelection(.enabled)
+                    }
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.horizontal, 16)
+                .padding(.bottom, 20)
+            }
+        }
+        .padding(.top, 8)
     }
 }
 
