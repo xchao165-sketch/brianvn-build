@@ -1,4 +1,4 @@
-# Bridging-Header.h — hotd0g + 3105 exploit backend
+// Bridging-Header.h - hotd0g + 3105 exploit backend
 #import "Hotd0gShim.h"
 #include "bad_query.h"
 #import "mcm_bridge.h"
