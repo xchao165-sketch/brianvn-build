@@ -1,0 +1,25 @@
+name: build-ipa
+on: [push, workflow_dispatch]
+jobs:
+  build:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build
+        run: |
+          xcodebuild -project poc/hotd0g.xcodeproj -scheme hotd0g \
+            -sdk iphoneos -configuration Release \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
+            IPHONEOS_DEPLOYMENT_TARGET=17.0 build
+      - name: Package ipa
+        run: |
+          APP=$(find build -name "hotd0g.app" -maxdepth 6 | head -1)
+          echo "app: $APP"
+          mkdir -p out/Payload
+          cp -R "$APP" out/Payload/
+          cd out && zip -qr ../PHANTOM-Aim.ipa Payload
+      - uses: actions/upload-artifact@v4
+        with:
+          name: PHANTOM-Aim-ipa
+          path: PHANTOM-Aim.ipa
