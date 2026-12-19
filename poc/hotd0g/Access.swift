@@ -13,7 +13,7 @@ final class Access {
 
     private(set) var layer: AccessLayer = .none
     private(set) var notes: [String] = []
-    private(set) var container: String?
+    var container: String?
     private(set) var kernelRW = false
     private(set) var sandboxActive = false
 
