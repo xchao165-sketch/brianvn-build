@@ -1,0 +1,57 @@
+name: build-ipa
+
+on:
+  push:
+    branches: [main, master]
+  workflow_dispatch:
+
+jobs:
+  ipa:
+    runs-on: macos-15
+    timeout-minutes: 40
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Sinh project
+        run: python3 tools/gen_pbxproj.py
+
+      - name: Xcode version
+        run: xcodebuild -version
+
+      - name: Build (unsigned)
+        run: |
+          set -o pipefail
+          xcodebuild \
+            -project PHANTOM-Aim.xcodeproj \
+            -scheme PHANTOMAim \
+            -sdk iphoneos \
+            -configuration Release \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            CODE_SIGN_ENTITLEMENTS="" \
+            | tee build.log | tail -60
+
+      - name: Đóng gói IPA
+        run: |
+          mkdir -p Payload
+          cp -R "build/Build/Products/Release-iphoneos/PHANTOM.app" Payload/
+          zip -qry PHANTOM-Aim.ipa Payload
+          ls -la PHANTOM-Aim.ipa
+          /usr/libexec/PlistBuddy -c "Print :CFBundleIdentifier" "Payload/PHANTOM.app/Info.plist"
+
+      - name: Giữ IPA
+        uses: actions/upload-artifact@v4
+        with:
+          name: PHANTOM-Aim-ipa
+          path: PHANTOM-Aim.ipa
+          if-no-files-found: error
+
+      - name: Giữ log khi lỗi
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-log
+          path: build.log

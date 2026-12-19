@@ -1,0 +1,560 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 56;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		AB0000000000000000000002 /* PHANTOMAimApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB0000000000000000000001 /* PHANTOMAimApp.swift */; };
+		AB0000000000000000000004 /* RootView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB0000000000000000000003 /* RootView.swift */; };
+		AB0000000000000000000006 /* BackendCoordinator.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB0000000000000000000005 /* BackendCoordinator.swift */; };
+		AB0000000000000000000008 /* BackendTypes.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB0000000000000000000007 /* BackendTypes.swift */; };
+		AB000000000000000000000A /* HotdogBackend.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB0000000000000000000009 /* HotdogBackend.swift */; };
+		AB000000000000000000000C /* KernelBackend.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB000000000000000000000B /* KernelBackend.swift */; };
+		AB000000000000000000000F /* PTAppQuery.m in Sources */ = {isa = PBXBuildFile; fileRef = AB000000000000000000000E /* PTAppQuery.m */; };
+		AB0000000000000000000012 /* PTBridgeHost.m in Sources */ = {isa = PBXBuildFile; fileRef = AB0000000000000000000011 /* PTBridgeHost.m */; };
+		AB0000000000000000000015 /* PTFileOps.m in Sources */ = {isa = PBXBuildFile; fileRef = AB0000000000000000000014 /* PTFileOps.m */; };
+		AB0000000000000000000018 /* PTStdoutCapture.m in Sources */ = {isa = PBXBuildFile; fileRef = AB0000000000000000000017 /* PTStdoutCapture.m */; };
+		AB000000000000000000001A /* AppModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB0000000000000000000019 /* AppModel.swift */; };
+		AB000000000000000000001C /* ContainerLocator.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB000000000000000000001B /* ContainerLocator.swift */; };
+		AB000000000000000000001E /* DeviceInfo.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB000000000000000000001D /* DeviceInfo.swift */; };
+		AB0000000000000000000020 /* FileBrowser.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB000000000000000000001F /* FileBrowser.swift */; };
+		AB0000000000000000000022 /* GameTarget.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB0000000000000000000021 /* GameTarget.swift */; };
+		AB0000000000000000000024 /* LogStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB0000000000000000000023 /* LogStore.swift */; };
+		AB0000000000000000000026 /* PatchCatalog.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB0000000000000000000025 /* PatchCatalog.swift */; };
+		AB0000000000000000000028 /* PatchEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB0000000000000000000027 /* PatchEngine.swift */; };
+		AB000000000000000000002A /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB0000000000000000000029 /* Theme.swift */; };
+		AB000000000000000000002C /* aim_body.dat in Resources */ = {isa = PBXBuildFile; fileRef = AB000000000000000000002B /* aim_body.dat */; };
+		AB000000000000000000002E /* aim_ctrl.dat in Resources */ = {isa = PBXBuildFile; fileRef = AB000000000000000000002D /* aim_ctrl.dat */; };
+		AB0000000000000000000030 /* aim_drag.dat in Resources */ = {isa = PBXBuildFile; fileRef = AB000000000000000000002F /* aim_drag.dat */; };
+		AB0000000000000000000032 /* aim_head.dat in Resources */ = {isa = PBXBuildFile; fileRef = AB0000000000000000000031 /* aim_head.dat */; };
+		AB0000000000000000000034 /* aim_neck.dat in Resources */ = {isa = PBXBuildFile; fileRef = AB0000000000000000000033 /* aim_neck.dat */; };
+		AB0000000000000000000036 /* head_max.dat in Resources */ = {isa = PBXBuildFile; fileRef = AB0000000000000000000035 /* head_max.dat */; };
+		AB000000000000000000003A /* Hotd0gShim.m in Sources */ = {isa = PBXBuildFile; fileRef = AB0000000000000000000039 /* Hotd0gShim.m */; };
+		AB000000000000000000003C /* bad_query.c in Sources */ = {isa = PBXBuildFile; fileRef = AB000000000000000000003B /* bad_query.c */; };
+		AB0000000000000000000040 /* mcm_bridge.m in Sources */ = {isa = PBXBuildFile; fileRef = AB000000000000000000003F /* mcm_bridge.m */; };
+		AB0000000000000000000043 /* kexploit_opa334.m in Sources */ = {isa = PBXBuildFile; fileRef = AB0000000000000000000042 /* kexploit_opa334.m */; };
+		AB0000000000000000000046 /* krw.m in Sources */ = {isa = PBXBuildFile; fileRef = AB0000000000000000000045 /* krw.m */; };
+		AB0000000000000000000049 /* kutils.m in Sources */ = {isa = PBXBuildFile; fileRef = AB0000000000000000000048 /* kutils.m */; };
+		AB000000000000000000004D /* offsets.m in Sources */ = {isa = PBXBuildFile; fileRef = AB000000000000000000004C /* offsets.m */; };
+		AB0000000000000000000050 /* sandbox_escape.m in Sources */ = {isa = PBXBuildFile; fileRef = AB000000000000000000004F /* sandbox_escape.m */; };
+		AB0000000000000000000053 /* vnode.m in Sources */ = {isa = PBXBuildFile; fileRef = AB0000000000000000000052 /* vnode.m */; };
+		AB0000000000000000000056 /* DiagnosticsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB0000000000000000000055 /* DiagnosticsView.swift */; };
+		AB0000000000000000000058 /* FilesView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB0000000000000000000057 /* FilesView.swift */; };
+		AB000000000000000000005A /* LogView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB0000000000000000000059 /* LogView.swift */; };
+		AB000000000000000000005C /* PatchesView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB000000000000000000005B /* PatchesView.swift */; };
+		AB000000000000000000005E /* StatusView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB000000000000000000005D /* StatusView.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+		AB0000000000000000000001 /* PHANTOMAimApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PHANTOMAimApp.swift; sourceTree = "<group>"; };
+		AB0000000000000000000003 /* RootView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RootView.swift; sourceTree = "<group>"; };
+		AB0000000000000000000005 /* BackendCoordinator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BackendCoordinator.swift; sourceTree = "<group>"; };
+		AB0000000000000000000007 /* BackendTypes.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BackendTypes.swift; sourceTree = "<group>"; };
+		AB0000000000000000000009 /* HotdogBackend.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HotdogBackend.swift; sourceTree = "<group>"; };
+		AB000000000000000000000B /* KernelBackend.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KernelBackend.swift; sourceTree = "<group>"; };
+		AB000000000000000000000D /* PTAppQuery.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = PTAppQuery.h; sourceTree = "<group>"; };
+		AB000000000000000000000E /* PTAppQuery.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = PTAppQuery.m; sourceTree = "<group>"; };
+		AB0000000000000000000010 /* PTBridgeHost.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = PTBridgeHost.h; sourceTree = "<group>"; };
+		AB0000000000000000000011 /* PTBridgeHost.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = PTBridgeHost.m; sourceTree = "<group>"; };
+		AB0000000000000000000013 /* PTFileOps.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = PTFileOps.h; sourceTree = "<group>"; };
+		AB0000000000000000000014 /* PTFileOps.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = PTFileOps.m; sourceTree = "<group>"; };
+		AB0000000000000000000016 /* PTStdoutCapture.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = PTStdoutCapture.h; sourceTree = "<group>"; };
+		AB0000000000000000000017 /* PTStdoutCapture.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = PTStdoutCapture.m; sourceTree = "<group>"; };
+		AB0000000000000000000019 /* AppModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppModel.swift; sourceTree = "<group>"; };
+		AB000000000000000000001B /* ContainerLocator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContainerLocator.swift; sourceTree = "<group>"; };
+		AB000000000000000000001D /* DeviceInfo.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeviceInfo.swift; sourceTree = "<group>"; };
+		AB000000000000000000001F /* FileBrowser.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FileBrowser.swift; sourceTree = "<group>"; };
+		AB0000000000000000000021 /* GameTarget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GameTarget.swift; sourceTree = "<group>"; };
+		AB0000000000000000000023 /* LogStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LogStore.swift; sourceTree = "<group>"; };
+		AB0000000000000000000025 /* PatchCatalog.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PatchCatalog.swift; sourceTree = "<group>"; };
+		AB0000000000000000000027 /* PatchEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PatchEngine.swift; sourceTree = "<group>"; };
+		AB0000000000000000000029 /* Theme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Theme.swift; sourceTree = "<group>"; };
+		AB000000000000000000002B /* aim_body.dat */ = {isa = PBXFileReference; lastKnownFileType = file; path = aim_body.dat; sourceTree = "<group>"; };
+		AB000000000000000000002D /* aim_ctrl.dat */ = {isa = PBXFileReference; lastKnownFileType = file; path = aim_ctrl.dat; sourceTree = "<group>"; };
+		AB000000000000000000002F /* aim_drag.dat */ = {isa = PBXFileReference; lastKnownFileType = file; path = aim_drag.dat; sourceTree = "<group>"; };
+		AB0000000000000000000031 /* aim_head.dat */ = {isa = PBXFileReference; lastKnownFileType = file; path = aim_head.dat; sourceTree = "<group>"; };
+		AB0000000000000000000033 /* aim_neck.dat */ = {isa = PBXFileReference; lastKnownFileType = file; path = aim_neck.dat; sourceTree = "<group>"; };
+		AB0000000000000000000035 /* head_max.dat */ = {isa = PBXFileReference; lastKnownFileType = file; path = head_max.dat; sourceTree = "<group>"; };
+		AB0000000000000000000037 /* PHANTOM-Bridging-Header.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = PHANTOM-Bridging-Header.h; sourceTree = "<group>"; };
+		AB0000000000000000000038 /* Hotd0gShim.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = Hotd0gShim.h; sourceTree = "<group>"; };
+		AB0000000000000000000039 /* Hotd0gShim.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = Hotd0gShim.m; sourceTree = "<group>"; };
+		AB000000000000000000003B /* bad_query.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = bad_query.c; sourceTree = "<group>"; };
+		AB000000000000000000003D /* bad_query.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = bad_query.h; sourceTree = "<group>"; };
+		AB000000000000000000003E /* mcm_bridge.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = mcm_bridge.h; sourceTree = "<group>"; };
+		AB000000000000000000003F /* mcm_bridge.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = mcm_bridge.m; sourceTree = "<group>"; };
+		AB0000000000000000000041 /* kexploit_opa334.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = kexploit_opa334.h; sourceTree = "<group>"; };
+		AB0000000000000000000042 /* kexploit_opa334.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = kexploit_opa334.m; sourceTree = "<group>"; };
+		AB0000000000000000000044 /* krw.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = krw.h; sourceTree = "<group>"; };
+		AB0000000000000000000045 /* krw.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = krw.m; sourceTree = "<group>"; };
+		AB0000000000000000000047 /* kutils.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = kutils.h; sourceTree = "<group>"; };
+		AB0000000000000000000048 /* kutils.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = kutils.m; sourceTree = "<group>"; };
+		AB000000000000000000004A /* machine_info.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = machine_info.h; sourceTree = "<group>"; };
+		AB000000000000000000004B /* offsets.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = offsets.h; sourceTree = "<group>"; };
+		AB000000000000000000004C /* offsets.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = offsets.m; sourceTree = "<group>"; };
+		AB000000000000000000004E /* sandbox_escape.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = sandbox_escape.h; sourceTree = "<group>"; };
+		AB000000000000000000004F /* sandbox_escape.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = sandbox_escape.m; sourceTree = "<group>"; };
+		AB0000000000000000000051 /* vnode.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = vnode.h; sourceTree = "<group>"; };
+		AB0000000000000000000052 /* vnode.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = vnode.m; sourceTree = "<group>"; };
+		AB0000000000000000000054 /* xpaci.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = xpaci.h; sourceTree = "<group>"; };
+		AB0000000000000000000055 /* DiagnosticsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DiagnosticsView.swift; sourceTree = "<group>"; };
+		AB0000000000000000000057 /* FilesView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FilesView.swift; sourceTree = "<group>"; };
+		AB0000000000000000000059 /* LogView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LogView.swift; sourceTree = "<group>"; };
+		AB000000000000000000005B /* PatchesView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PatchesView.swift; sourceTree = "<group>"; };
+		AB000000000000000000005D /* StatusView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StatusView.swift; sourceTree = "<group>"; };
+		AB0000000000000000000072 /* PHANTOM.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = PHANTOM.app; sourceTree = BUILT_PRODUCTS_DIR; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		AB000000000000000000006E /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		AB000000000000000000006C = {
+			isa = PBXGroup;
+			children = (
+				AB000000000000000000005F /* App */,
+				AB0000000000000000000060 /* Backend */,
+				AB0000000000000000000061 /* Bridge */,
+				AB0000000000000000000062 /* Core */,
+				AB0000000000000000000063 /* Resources */,
+				AB0000000000000000000065 /* Support */,
+				AB0000000000000000000066 /* Vendor */,
+				AB000000000000000000006B /* Views */,
+				AB0000000000000000000073 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		AB000000000000000000005F = {
+			isa = PBXGroup;
+			children = (
+				AB0000000000000000000001 /* PHANTOMAimApp.swift */,
+				AB0000000000000000000003 /* RootView.swift */,
+			);
+			path = "PHANTOM/App";
+			sourceTree = "<group>";
+		};
+		AB0000000000000000000060 = {
+			isa = PBXGroup;
+			children = (
+				AB0000000000000000000005 /* BackendCoordinator.swift */,
+				AB0000000000000000000007 /* BackendTypes.swift */,
+				AB0000000000000000000009 /* HotdogBackend.swift */,
+				AB000000000000000000000B /* KernelBackend.swift */,
+			);
+			path = "PHANTOM/Backend";
+			sourceTree = "<group>";
+		};
+		AB0000000000000000000061 = {
+			isa = PBXGroup;
+			children = (
+				AB000000000000000000000D /* PTAppQuery.h */,
+				AB000000000000000000000E /* PTAppQuery.m */,
+				AB0000000000000000000010 /* PTBridgeHost.h */,
+				AB0000000000000000000011 /* PTBridgeHost.m */,
+				AB0000000000000000000013 /* PTFileOps.h */,
+				AB0000000000000000000014 /* PTFileOps.m */,
+				AB0000000000000000000016 /* PTStdoutCapture.h */,
+				AB0000000000000000000017 /* PTStdoutCapture.m */,
+			);
+			path = "PHANTOM/Bridge";
+			sourceTree = "<group>";
+		};
+		AB0000000000000000000062 = {
+			isa = PBXGroup;
+			children = (
+				AB0000000000000000000019 /* AppModel.swift */,
+				AB000000000000000000001B /* ContainerLocator.swift */,
+				AB000000000000000000001D /* DeviceInfo.swift */,
+				AB000000000000000000001F /* FileBrowser.swift */,
+				AB0000000000000000000021 /* GameTarget.swift */,
+				AB0000000000000000000023 /* LogStore.swift */,
+				AB0000000000000000000025 /* PatchCatalog.swift */,
+				AB0000000000000000000027 /* PatchEngine.swift */,
+				AB0000000000000000000029 /* Theme.swift */,
+			);
+			path = "PHANTOM/Core";
+			sourceTree = "<group>";
+		};
+		AB0000000000000000000064 = {
+			isa = PBXGroup;
+			children = (
+				AB000000000000000000002B /* aim_body.dat */,
+				AB000000000000000000002D /* aim_ctrl.dat */,
+				AB000000000000000000002F /* aim_drag.dat */,
+				AB0000000000000000000031 /* aim_head.dat */,
+				AB0000000000000000000033 /* aim_neck.dat */,
+				AB0000000000000000000035 /* head_max.dat */,
+			);
+			path = "Patches";
+			sourceTree = "<group>";
+		};
+		AB0000000000000000000063 = {
+			isa = PBXGroup;
+			children = (
+				AB0000000000000000000064 /* Patches */,
+			);
+			path = "PHANTOM/Resources";
+			sourceTree = "<group>";
+		};
+		AB0000000000000000000065 = {
+			isa = PBXGroup;
+			children = (
+				AB0000000000000000000037 /* PHANTOM-Bridging-Header.h */,
+			);
+			path = "PHANTOM/Support";
+			sourceTree = "<group>";
+		};
+		AB0000000000000000000067 = {
+			isa = PBXGroup;
+			children = (
+				AB0000000000000000000038 /* Hotd0gShim.h */,
+				AB0000000000000000000039 /* Hotd0gShim.m */,
+			);
+			path = "hotd0g";
+			sourceTree = "<group>";
+		};
+		AB0000000000000000000069 = {
+			isa = PBXGroup;
+			children = (
+				AB000000000000000000003B /* bad_query.c */,
+				AB000000000000000000003D /* bad_query.h */,
+				AB000000000000000000003E /* mcm_bridge.h */,
+				AB000000000000000000003F /* mcm_bridge.m */,
+			);
+			path = "exploit";
+			sourceTree = "<group>";
+		};
+		AB000000000000000000006A = {
+			isa = PBXGroup;
+			children = (
+				AB0000000000000000000041 /* kexploit_opa334.h */,
+				AB0000000000000000000042 /* kexploit_opa334.m */,
+				AB0000000000000000000044 /* krw.h */,
+				AB0000000000000000000045 /* krw.m */,
+				AB0000000000000000000047 /* kutils.h */,
+				AB0000000000000000000048 /* kutils.m */,
+				AB000000000000000000004A /* machine_info.h */,
+				AB000000000000000000004B /* offsets.h */,
+				AB000000000000000000004C /* offsets.m */,
+				AB000000000000000000004E /* sandbox_escape.h */,
+				AB000000000000000000004F /* sandbox_escape.m */,
+				AB0000000000000000000051 /* vnode.h */,
+				AB0000000000000000000052 /* vnode.m */,
+				AB0000000000000000000054 /* xpaci.h */,
+			);
+			path = "kexploit";
+			sourceTree = "<group>";
+		};
+		AB0000000000000000000068 = {
+			isa = PBXGroup;
+			children = (
+				AB0000000000000000000069 /* exploit */,
+				AB000000000000000000006A /* kexploit */,
+			);
+			path = "threefive";
+			sourceTree = "<group>";
+		};
+		AB0000000000000000000066 = {
+			isa = PBXGroup;
+			children = (
+				AB0000000000000000000067 /* hotd0g */,
+				AB0000000000000000000068 /* threefive */,
+			);
+			path = "PHANTOM/Vendor";
+			sourceTree = "<group>";
+		};
+		AB000000000000000000006B = {
+			isa = PBXGroup;
+			children = (
+				AB0000000000000000000055 /* DiagnosticsView.swift */,
+				AB0000000000000000000057 /* FilesView.swift */,
+				AB0000000000000000000059 /* LogView.swift */,
+				AB000000000000000000005B /* PatchesView.swift */,
+				AB000000000000000000005D /* StatusView.swift */,
+			);
+			path = "PHANTOM/Views";
+			sourceTree = "<group>";
+		};
+		AB0000000000000000000073 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				AB0000000000000000000072 /* PHANTOM.app */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		AB0000000000000000000070 /* PHANTOMAim */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = AB0000000000000000000074 /* Build configuration list for PBXNativeTarget "PHANTOMAim" */;
+			buildPhases = (
+				AB000000000000000000006D /* Sources */,
+				AB000000000000000000006E /* Frameworks */,
+				AB000000000000000000006F /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = PHANTOMAim;
+			productName = PHANTOM;
+			productReference = AB0000000000000000000072 /* PHANTOM.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		AB0000000000000000000071 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastUpgradeCheck = 1500;
+				TargetAttributes = {
+					AB0000000000000000000070 = {
+						CreatedOnToolsVersion = 15.0;
+					};
+				};
+			};
+			buildConfigurationList = AB0000000000000000000075 /* Build configuration list for PBXProject */;
+			compatibilityVersion = "Xcode 14.0";
+			developmentRegion = vi;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				vi,
+				en,
+				Base,
+			);
+			mainGroup = AB000000000000000000006C;
+			productRefGroup = AB0000000000000000000073 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				AB0000000000000000000070 /* PHANTOMAim */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		AB000000000000000000006F /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				AB000000000000000000002C /* aim_body.dat in Resources */,
+				AB000000000000000000002E /* aim_ctrl.dat in Resources */,
+				AB0000000000000000000030 /* aim_drag.dat in Resources */,
+				AB0000000000000000000032 /* aim_head.dat in Resources */,
+				AB0000000000000000000034 /* aim_neck.dat in Resources */,
+				AB0000000000000000000036 /* head_max.dat in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		AB000000000000000000006D /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				AB0000000000000000000002 /* PHANTOMAimApp.swift in Sources */,
+				AB0000000000000000000004 /* RootView.swift in Sources */,
+				AB0000000000000000000006 /* BackendCoordinator.swift in Sources */,
+				AB0000000000000000000008 /* BackendTypes.swift in Sources */,
+				AB000000000000000000000A /* HotdogBackend.swift in Sources */,
+				AB000000000000000000000C /* KernelBackend.swift in Sources */,
+				AB000000000000000000000F /* PTAppQuery.m in Sources */,
+				AB0000000000000000000012 /* PTBridgeHost.m in Sources */,
+				AB0000000000000000000015 /* PTFileOps.m in Sources */,
+				AB0000000000000000000018 /* PTStdoutCapture.m in Sources */,
+				AB000000000000000000001A /* AppModel.swift in Sources */,
+				AB000000000000000000001C /* ContainerLocator.swift in Sources */,
+				AB000000000000000000001E /* DeviceInfo.swift in Sources */,
+				AB0000000000000000000020 /* FileBrowser.swift in Sources */,
+				AB0000000000000000000022 /* GameTarget.swift in Sources */,
+				AB0000000000000000000024 /* LogStore.swift in Sources */,
+				AB0000000000000000000026 /* PatchCatalog.swift in Sources */,
+				AB0000000000000000000028 /* PatchEngine.swift in Sources */,
+				AB000000000000000000002A /* Theme.swift in Sources */,
+				AB000000000000000000003A /* Hotd0gShim.m in Sources */,
+				AB000000000000000000003C /* bad_query.c in Sources */,
+				AB0000000000000000000040 /* mcm_bridge.m in Sources */,
+				AB0000000000000000000043 /* kexploit_opa334.m in Sources */,
+				AB0000000000000000000046 /* krw.m in Sources */,
+				AB0000000000000000000049 /* kutils.m in Sources */,
+				AB000000000000000000004D /* offsets.m in Sources */,
+				AB0000000000000000000050 /* sandbox_escape.m in Sources */,
+				AB0000000000000000000053 /* vnode.m in Sources */,
+				AB0000000000000000000056 /* DiagnosticsView.swift in Sources */,
+				AB0000000000000000000058 /* FilesView.swift in Sources */,
+				AB000000000000000000005A /* LogView.swift in Sources */,
+				AB000000000000000000005C /* PatchesView.swift in Sources */,
+				AB000000000000000000005E /* StatusView.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin XCBuildConfiguration section */
+		AB0000000000000000000076 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				COPY_PHASE_STRIP = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = NO;
+				GCC_WARN_UNUSED_VARIABLE = NO;
+				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
+				SDKROOT = iphoneos;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_TESTABILITY = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"DEBUG=1",
+					"$(inherited)",
+				);
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				ONLY_ACTIVE_ARCH = YES;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+			};
+			name = Debug;
+		};
+		AB0000000000000000000077 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				COPY_PHASE_STRIP = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = NO;
+				GCC_WARN_UNUSED_VARIABLE = NO;
+				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
+				SDKROOT = iphoneos;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
+		AB0000000000000000000078 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = "";
+				ENABLE_BITCODE = NO;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = "PHANTOM/Support/Info.plist";
+				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
+				MARKETING_VERSION = 1.0;
+				OTHER_LDFLAGS = (
+					"-framework",
+					IOSurface,
+					"-ObjC",
+				);
+				HEADER_SEARCH_PATHS = (
+					"$(SRCROOT)/PHANTOM",
+					"$(SRCROOT)/PHANTOM/Vendor/hotd0g",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.phantom.aim;
+				PRODUCT_NAME = PHANTOM;
+				SWIFT_OBJC_BRIDGING_HEADER = "PHANTOM/Support/PHANTOM-Bridging-Header.h";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				CODE_SIGNING_ALLOWED = NO;
+				CODE_SIGNING_REQUIRED = NO;
+				PROVISIONING_PROFILE_SPECIFIER = "";
+			};
+			name = Debug;
+		};
+		AB0000000000000000000079 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = "";
+				ENABLE_BITCODE = NO;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = "PHANTOM/Support/Info.plist";
+				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
+				MARKETING_VERSION = 1.0;
+				OTHER_LDFLAGS = (
+					"-framework",
+					IOSurface,
+					"-ObjC",
+				);
+				HEADER_SEARCH_PATHS = (
+					"$(SRCROOT)/PHANTOM",
+					"$(SRCROOT)/PHANTOM/Vendor/hotd0g",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.phantom.aim;
+				PRODUCT_NAME = PHANTOM;
+				SWIFT_OBJC_BRIDGING_HEADER = "PHANTOM/Support/PHANTOM-Bridging-Header.h";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				CODE_SIGNING_ALLOWED = NO;
+				CODE_SIGNING_REQUIRED = NO;
+				PROVISIONING_PROFILE_SPECIFIER = "";
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		AB0000000000000000000075 /* Build configuration list for PBXProject */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				AB0000000000000000000076 /* Debug */,
+				AB0000000000000000000077 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		AB0000000000000000000074 /* Build configuration list for PBXNativeTarget */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				AB0000000000000000000078 /* Debug */,
+				AB0000000000000000000079 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+
+	};
+	rootObject = AB0000000000000000000071 /* Project object */;
+}
