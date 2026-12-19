@@ -528,7 +528,7 @@ final class Engine: ObservableObject {
     // MARK: - boot / discovery
 
     func rawLine(_ label: String, _ d: [AnyHashable: Any]?) -> LogLine {
-        let text = d.map { String(describing: ) } ?? "nil"
+        let text = d.map { String(describing: $0) } ?? "nil"
         return LogLine(text: label + " → " + String(text.prefix(420)), kind: .info)
     }
 
