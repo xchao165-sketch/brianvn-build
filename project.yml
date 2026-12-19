@@ -1,0 +1,43 @@
+name: PHANTOMAim
+options:
+  bundleIdPrefix: com.phantom
+  deploymentTarget:
+    iOS: "15.0"
+  createIntermediateGroups: true
+  groupSortPosition: top
+
+settings:
+  base:
+    SWIFT_VERSION: "5"
+    IPHONEOS_DEPLOYMENT_TARGET: "15.0"
+    CLANG_ENABLE_MODULES: YES
+    CLANG_CXX_LANGUAGE_STANDARD: "gnu++17"
+    ENABLE_BITCODE: NO
+    CODE_SIGNING_ALLOWED: NO
+    CODE_SIGNING_REQUIRED: NO
+    CODE_SIGN_IDENTITY: ""
+
+targets:
+  PHANTOMAim:
+    type: application
+    platform: iOS
+    deploymentTarget: "15.0"
+    sources:
+      - path: poc/hotd0g
+        excludes:
+          - "Info.plist"
+    settings:
+      base:
+        INFOPLIST_FILE: poc/hotd0g/Info.plist
+        PRODUCT_BUNDLE_IDENTIFIER: com.example.hotd0g
+        PRODUCT_NAME: hotd0g
+        SWIFT_OBJC_BRIDGING_HEADER: poc/hotd0g/Bridging-Header.h
+        HEADER_SEARCH_PATHS:
+          - "$(SRCROOT)/poc/hotd0g"
+          - "$(SRCROOT)/poc/hotd0g/vendor"
+        OTHER_LDFLAGS: "-lc++"
+        GCC_PREPROCESSOR_DEFINITIONS:
+          - "$(inherited)"
+          - "DEBUG=0"
+    info:
+      path: poc/hotd0g/Info.plist

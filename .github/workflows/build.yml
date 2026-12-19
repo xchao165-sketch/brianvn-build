@@ -1,15 +1,18 @@
-name: build-ipa
+﻿name: build-ipa
 on: [push, workflow_dispatch]
 jobs:
   build:
     runs-on: macos-15
     steps:
       - uses: actions/checkout@v4
+      - name: Install xcodegen
+        run: brew install xcodegen
+      - name: Generate project
+        run: xcodegen generate
       - name: Build
         run: |
-          xcodebuild -project poc/hotd0g.xcodeproj -scheme hotd0g \
-            -sdk iphoneos -configuration Release \
-            -derivedDataPath build \
+          xcodebuild -project PHANTOMAim.xcodeproj -scheme PHANTOMAim \
+            -sdk iphoneos -configuration Release -derivedDataPath build \
             CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
             IPHONEOS_DEPLOYMENT_TARGET=15.0 build
       - name: Package ipa

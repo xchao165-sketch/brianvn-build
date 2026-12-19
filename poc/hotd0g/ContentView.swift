@@ -538,6 +538,9 @@ final class Engine: ObservableObject {
         let root = "/private/var/mobile/Containers/Data/Application"
         DispatchQueue.global(qos: .userInitiated).async {
             var out: [LogLine] = []
+            _ = Access.shared.boot()
+            for n in Access.shared.notes { out.append(LogLine(text: n, kind: .ok)) }
+            out.append(LogLine(text: "layer → " + Access.shared.layer.rawValue, kind: .warn))
             out.append(self.rawLine("hd_identity", hd_identity()))
             out.append(self.rawLine("hd_connect", hd_connect()))
             out.append(self.rawLine("hd_grant(root)", hd_grant(root)))
@@ -557,9 +560,9 @@ final class Engine: ObservableObject {
         busy = true; stage = "boot"
         let idfv = UIDevice.current.identifierForVendor?.uuidString ?? "-"
         DispatchQueue.global(qos: .userInitiated).async {
-            let conn = hd_connect()
+            let ok = Access.shared.boot()
+            let notes = Access.shared.notes
             let ident = hd_identity()
-            let ok = (conn?["ok"] as? Bool) ?? false
             let dev: [(String, String)] = [
                 ("model", (ident?["machine"] as? String) ?? "-"),
                 ("ios", (ident?["os"] as? String) ?? "-"),
@@ -567,14 +570,15 @@ final class Engine: ObservableObject {
                 ("uid", String(describing: ident?["uid"] ?? "-")),
                 ("pid", String(describing: ident?["pid"] ?? "-")),
                 ("idfv", idfv),
+                ("layer", Access.shared.layer.rawValue),
             ]
             DispatchQueue.main.async {
                 self.hotd0gOK = ok
                 self.device = dev
-                let errText = (conn?["error"] as? String) ?? ""
-                self.write("hd_connect → \(ok ? "OK" : "FAIL") \(errText)", ok ? .ok : .err)
+                for n in notes { self.write(n, .info) }
+                self.write("boot → \(ok ? "OK" : "FAIL") · layer \(Access.shared.layer.rawValue)", ok ? .ok : .err)
                 self.busy = false; self.stage = ""
-                self.findContainer(force: true)
+                if ok { self.findContainer(force: true) }
             }
         }
     }
@@ -583,25 +587,22 @@ final class Engine: ObservableObject {
         if !force, let c = UserDefaults.standard.string(forKey: kCacheKey),
            FileManager.default.fileExists(atPath: c + "/Documents/contentcache") {
             container = c
+            Access.shared.container = c
             write("container (cache) → \(c)", .ok)
             return
         }
         busy = true; stage = "quét container"
         let root = "/private/var/mobile/Containers/Data/Application"
         DispatchQueue.global(qos: .userInitiated).async {
-            let g = hd_grant(root)
-            let granted = (g?["ok"] as? Bool) ?? false
-            DispatchQueue.main.async {
-                self.write("grant(root) → \(granted ? "OK" : "FAIL")", granted ? .ok : .err)
-            }
-            var found: String?
-            if let entries = hd_list(root)?["entries"] as? [[String: Any]] {
-                for e in entries {
+            var found = Access.shared.resolveContainer(kBundle)
+            if found == nil {
+                let g = Access.shared.grant(root)
+                DispatchQueue.main.async { self.write("grant(root) → \(g ? "OK" : "FAIL")", g ? .ok : .err) }
+                for e in Access.shared.entries(root) {
                     guard let name = e["name"] as? String else { continue }
                     let p = root + "/" + name
-                    _ = hd_grant(p)
-                    let probe = p + "/Documents/contentcache/Compulsory/ios/versioninfo"
-                    if let st = hd_status(probe)?["ok"] as? Bool, st {
+                    Access.shared.grant(p)
+                    if Access.shared.status(p + "/Documents/contentcache/Compulsory/ios/versioninfo") {
                         found = p
                         break
                     }
@@ -610,9 +611,9 @@ final class Engine: ObservableObject {
             DispatchQueue.main.async {
                 if let f = found {
                     self.container = f
+                    Access.shared.container = f
                     UserDefaults.standard.set(f, forKey: kCacheKey)
                     self.write("khớp \(kBundle) → \(f.split(separator: "/").last ?? "")", .ok)
-                    _ = hd_grant(f)
                     self.readVersion()
                 } else {
                     self.write("không tìm thấy container \(kBundle)", .err)
@@ -625,7 +626,7 @@ final class Engine: ObservableObject {
     private func readVersion() {
         guard let c = container else { return }
         let p = c + "/Documents/contentcache/Compulsory/ios/versioninfo"
-        if let d = hd_read(p, 0, 128)?["data"] as? Data,
+        if let d = Access.shared.read(p, 128),
            let s = String(data: d, encoding: .utf8) {
             write("content version: \(s.trimmingCharacters(in: .whitespacesAndNewlines))", .ok)
         }
@@ -637,16 +638,15 @@ final class Engine: ObservableObject {
         guard !busy, let root = container else { return }
         busy = true; stage = "ghi patch"
         DispatchQueue.global(qos: .userInitiated).async {
-            _ = hd_grant(root)
+            Access.shared.grant(root)
             let target = root + "/" + kTargetRel
-            let fm = FileManager.default
-            if !fm.fileExists(atPath: self.backupURL.path),
-               let orig = try? Data(contentsOf: URL(fileURLWithPath: target)) {
+            if !FileManager.default.fileExists(atPath: self.backupURL.path),
+               let orig = Access.shared.read(target, 1 << 20) {
                 try? orig.write(to: self.backupURL)
                 DispatchQueue.main.async { self.write("sao lưu gốc \(orig.count) B", .ok) }
             }
             do {
-                try patch.data.write(to: URL(fileURLWithPath: target), options: .atomic)
+                try Access.shared.write(patch.data, to: target)
                 DispatchQueue.main.async {
                     self.applied = patch.id
                     self.write("ghi \(patch.name) · \(patch.data.count) B", .ok)
@@ -668,10 +668,10 @@ final class Engine: ObservableObject {
         guard !busy, let root = container else { return }
         busy = true; stage = "khôi phục"
         DispatchQueue.global(qos: .userInitiated).async {
-            _ = hd_grant(root)
+            Access.shared.grant(root)
             do {
                 let orig = try Data(contentsOf: self.backupURL)
-                try orig.write(to: URL(fileURLWithPath: root + "/" + kTargetRel), options: .atomic)
+                try Access.shared.write(orig, to: root + "/" + kTargetRel)
                 DispatchQueue.main.async {
                     self.applied = nil
                     self.write("khôi phục gốc \(orig.count) B", .ok)
@@ -690,9 +690,7 @@ final class Engine: ObservableObject {
 
     func list(_ path: String) -> [FileEntry] {
         if path.isEmpty { return [] }
-        _ = hd_grant(path)
-        guard let entries = hd_list(path)?["entries"] as? [[String: Any]] else { return [] }
-        return entries.compactMap { e in
+        return Access.shared.entries(path).compactMap { e in
             guard let name = e["name"] as? String else { return nil }
             let isDir = (e["isDirectory"] as? Bool) ?? false
             let size = (e["size"] as? NSNumber)?.intValue ?? 0
@@ -702,11 +700,11 @@ final class Engine: ObservableObject {
     }
 
     func importFile(_ url: URL, into dir: String) -> Bool {
-        _ = hd_grant(dir)
-        let dst = URL(fileURLWithPath: dir).appendingPathComponent(url.lastPathComponent)
+        Access.shared.grant(dir)
+        let dst = dir + "/" + url.lastPathComponent
         do {
             let data = try Data(contentsOf: url)
-            try data.write(to: dst, options: .atomic)
+            try Access.shared.write(data, to: dst)
             write("import \(url.lastPathComponent) · \(data.count) B", .ok)
             return true
         } catch {
@@ -716,7 +714,7 @@ final class Engine: ObservableObject {
     }
 
     func delete(_ entry: FileEntry) {
-        _ = hd_grant(entry.path)
+        Access.shared.grant(entry.path)
         do {
             try FileManager.default.removeItem(atPath: entry.path)
             write("xoá \(entry.name)", .warn)

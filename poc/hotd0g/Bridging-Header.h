@@ -1,1 +1,11 @@
+# Bridging-Header.h — hotd0g + 3105 exploit backend
 #import "Hotd0gShim.h"
+#include "bad_query.h"
+#import "mcm_bridge.h"
+#import "kexploit_opa334.h"
+#include "sandbox_escape.h"
+#include "krw.h"
+#include "kutils.h"
+#include "offsets.h"
+#include "vnode.h"
+#include "machine_info.h"
